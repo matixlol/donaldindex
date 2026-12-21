@@ -292,6 +292,9 @@ td mark {
   grid-template-columns: 1fr 1fr;
   gap: 0 36px;
   padding-bottom: 16px;
+  max-height: 430px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 #lists ul {
   list-style: none;

@@ -1,88 +1,11 @@
-import { pickup } from './pickup.js';
+import { appdata } from './appdata.js';
 
 // Dates of access, not claims about when a restaurant last changed its prices.
 export const observed = '21 Dec 2026';
-export const reference =
-  'https://www.mcdonalds.com.ar/restaurantes/ciudad-autonoma-de-buenos-aires/lavalle-lav/pedidos/pedi-y-retira/';
-const paulista =
-  'https://www.mcdonalds.com.br/restaurantes/sao-paulo/paulista-plt-plt/pedidos/peca-e-retire/';
+export const reference = appdata.AR.sourceUrl;
+export const referenceName = `${appdata.AR.restaurant.name} · ${appdata.AR.restaurant.address}`;
 const usDeals = 'https://www.mcdonalds.com/us/en-us/deals.html';
 export const catalog = {
-  AR: [
-    {
-      name: 'McChicken Meal',
-      item: 'chickenMeal',
-      terms: 'Medium McPollo combo',
-      url: reference + 'ofertas/mccombo-mediano-mcpollo',
-    },
-    {
-      name: 'Happy Meal',
-      terms: 'Choose from eligible mains',
-      url: reference + 'ofertas/promocion-cajita-feliz',
-    },
-    {
-      name: 'Double Cheeseburger Meal',
-      terms: 'Medium combo',
-      url: reference + 'ofertas/doble-carne-doble-queso-mccombo-mediano',
-    },
-    {
-      name: 'Two McFlurrys',
-      terms: 'Bundle price for two',
-      url: reference + 'ofertas/2-mcflurry',
-    },
-    {
-      name: 'Salted Caramel McFlurry',
-      terms: 'Salted caramel only',
-      url: reference + 'ofertas/promo-mcflurry-salted-caramel',
-    },
-    {
-      name: 'Two sundaes',
-      terms: 'Bundle price for two',
-      url: reference + 'ofertas/2-sundae-a-eleccion',
-    },
-    {
-      name: 'Two cones',
-      terms: 'Bundle price for two',
-      url: reference + 'ofertas/2-conos-promo',
-    },
-  ],
-  BR: [
-    {
-      name: 'Cheeseburger',
-      item: 'cheese',
-      terms: 'Pickup discount on one sandwich',
-      url: paulista + 'sanduiches/cheeseburger',
-    },
-    {
-      name: 'Big Mac Meal',
-      item: 'macMeal',
-      terms: 'Medium fries and a 400 ml soda. Substitutions cost extra.',
-      url: paulista + 'promocoes-peca-e-retire/mcoferta-big-mac',
-    },
-    {
-      name: 'McChicken Meal',
-      item: 'chickenMeal',
-      terms: 'Pickup promotion',
-      url: paulista + 'promocoes-peca-e-retire/mcoferta-mcchicken',
-    },
-    {
-      name: 'Small Fries',
-      item: 'small',
-      terms: 'Batata Pequena',
-      url: paulista + 'promocoes-peca-e-retire/batata-pequena',
-    },
-    {
-      name: 'Large Fries',
-      item: 'large',
-      terms: 'McFritas Grande',
-      url: paulista + 'promocoes-peca-e-retire/mcfritas-grande',
-    },
-    {
-      name: 'Two sundaes',
-      terms: 'Bundle price for two',
-      url: paulista + 'promocoes-peca-e-retire/2-sundaes',
-    },
-  ],
   US: [
     {
       name: 'Medium Fries',
@@ -132,17 +55,17 @@ export const catalog = {
     },
   ],
 };
-export const offers = { ...catalog };
-for (const code of ['AR', 'BR']) {
-  offers[code] = catalog[code]
-    .filter(({ url }) => pickup.prices[url] != null)
-    .map((deal) => ({ ...deal, price: pickup.prices[deal.url], date: pickup.date }));
-}
+export const offers = {
+  ...catalog,
+  AR: appdata.AR.offers,
+  BR: appdata.BR.offers,
+  MX: appdata.MX.offers,
+};
 
 export function quote(code, id, regular, includeOffers) {
-  const offer = includeOffers && offers[code]?.find(
-    (deal) => deal.item === id && deal.price > 0 && deal.price < regular,
-  );
+  const offer = includeOffers && offers[code]
+    ?.filter((deal) => deal.item === id && deal.price > 0 && deal.price < regular)
+    .sort((a, b) => a.price - b.price)[0];
   return { regular, offer, price: offer ? offer.price : regular };
 }
 
@@ -194,31 +117,15 @@ export const menus = {
     flag: '🇧🇷',
     currency: 'BRL',
     perDollar: 5.676671,
-    source: 'McDonald’s Brazil',
-    url: paulista,
+    source: appdata.BR.source,
+    url: appdata.BR.sourceUrl,
+    apiUrl: appdata.BR.apiUrl,
     official: true,
-    note: 'Pickup at Av. Paulista 810, São Paulo. McOfertas are meals. Extras cost more.',
-    prices: {
-      mac: 21.9,
-      cheese: pickup.cheese,
-      quarter: 24.9,
-      double: 41.9,
-      chicken: 19.9,
-      crispy: 32.9,
-      n6: 15.9,
-      n10: 17.9,
-      small: 13.9,
-      medium: 13.9,
-      large: 16.9,
-      mm: 16.9,
-      macMeal: 35.9,
-      quarterMeal: 39.9,
-      doubleMeal: 46.9,
-      crispyMeal: 38.9,
-      chickenMeal: 36.9,
-      happy: 33.9,
-      happyCheese: 36.9,
-    },
+    checked: appdata.BR.checked,
+    date: appdata.BR.date,
+    restaurant: appdata.BR.restaurant,
+    note: 'Av. Paulista 810, São Paulo. Public app pickup prices. McOfertas are meals; extras cost more.',
+    prices: appdata.BR.prices,
   },
   JP: {
     name: 'Japan',
@@ -283,34 +190,15 @@ export const menus = {
     flag: '🇲🇽',
     currency: 'MXN',
     perDollar: 20.096388,
-    source: 'PriceListo',
-    url: 'https://mx.pricelisto.com/download-mcdonalds-mx-menu-pdf',
-    note: 'Polanco, Mexico City. PriceListo dates this menu to April 2025.',
-    prices: {
-      mac: 145,
-      cheese: 59,
-      quarter: 155,
-      nifica: 155,
-      chicken: 89,
-      chickenMeal: 115,
-      n20: 209,
-      n6: 109,
-      n10: 155,
-      large: 79,
-      coke: 65,
-      zero: 65,
-      sprite: 65,
-      fanta: 65,
-      oreo: 59,
-      macMeal: 169,
-      quarterMeal: 179,
-      doubleMeal: 209,
-      nificaMeal: 179,
-      n10Meal: 179,
-      n20Meal: 229,
-      happy: 135,
-      happy4: 149,
-    },
+    source: appdata.MX.source,
+    url: appdata.MX.sourceUrl,
+    apiUrl: appdata.MX.apiUrl,
+    official: true,
+    checked: appdata.MX.checked,
+    date: appdata.MX.date,
+    restaurant: appdata.MX.restaurant,
+    note: 'Polanco, Mexico City. Public app pickup prices. McTríos are combos.',
+    prices: appdata.MX.prices,
   },
   PH: {
     name: 'Philippines',
@@ -405,106 +293,68 @@ export const menus = {
   },
 };
 
-// ID, name, Buenos Aires menu label, ARS, thumbnail
-export const groups = {
+// Item ID, name, local menu label, app price and thumbnail. Prices come from the Obelisco app menu.
+const groupRows = {
   Burgers: [
-    ['mac', 'Big Mac', 'Big Mac', 9300, 'big-mac2'],
-    ['cheese', 'Cheeseburger', 'Hamburguesa con queso', 6500, 'cheeseburger2'],
-    ['quarter', 'Quarter Pounder with Cheese', 'Cuarto de Libra con queso', 13500, 'quarter-pounder2'],
-    [
-      'double',
-      'Double Quarter Pounder with Cheese',
-      'Doble Cuarto de Libra con queso',
-      16000,
-      'double-quarter-pounder2',
-    ],
-    ['triple', 'Triple Cheeseburger', 'Triple hamburguesa con queso', 13700, 'triple-cheeseburger2'],
-    ['nifica', 'McNífica', 'McNífica', 13700, 'quarter-pounder2'],
+    ['mac', 'Big Mac', 'Big Mac', 'big-mac2'],
+    ['cheese', 'Cheeseburger', 'Hamburguesa con queso', 'cheeseburger2'],
+    ['quarter', 'Quarter Pounder with Cheese', 'Cuarto de Libra con queso', 'quarter-pounder2'],
+    ['double', 'Double Quarter Pounder with Cheese', 'Doble Cuarto de Libra con queso', 'double-quarter-pounder2'],
+    ['triple', 'Triple Cheeseburger', 'Triple hamburguesa con queso', 'triple-cheeseburger2'],
+    ['nifica', 'McNífica', 'McNífica', 'quarter-pounder2'],
   ],
   Chicken: [
-    ['chicken', 'McChicken', 'McPollo', 7100, 'crispy'],
-    ['crispy', 'Deluxe McCrispy', 'McCrispy Chicken Deluxe', 9800, 'crispy'],
-    ['n6', 'McNuggets · 6 pc', 'McNuggets x6', 7900, 'chicken-mcnuggets2'],
-    ['n10', 'McNuggets · 10 pc', 'McNuggets x10', 12000, 'chicken-mcnuggets2'],
-    ['n20', 'McNuggets · 20 pc', 'McNuggets x20', 16900, 'chicken-mcnuggets2'],
+    ['chicken', 'McChicken', 'McPollo', 'crispy'],
+    ['crispy', 'Deluxe McCrispy', 'McCrispy Chicken Deluxe', 'crispy'],
+    ['n6', 'McNuggets · 6 pc', 'McNuggets x6', 'chicken-mcnuggets2'],
+    ['n10', 'McNuggets · 10 pc', 'McNuggets x10', 'chicken-mcnuggets2'],
+    ['n20', 'McNuggets · 20 pc', 'McNuggets x20', 'chicken-mcnuggets2'],
   ],
   Sides: [
-    ['small', 'Small Fries', 'Papas fritas pequeñas', 4300, 'fries2'],
-    ['medium', 'Medium Fries', 'Papas fritas medianas', 4500, 'fries2'],
-    ['large', 'Large Fries', 'Papas fritas grandes', 4900, 'fries2'],
+    ['small', 'Small Fries', 'Papas fritas pequeñas', 'fries2'],
+    ['medium', 'Medium Fries', 'Papas fritas medianas', 'fries2'],
+    ['large', 'Large Fries', 'Papas fritas grandes', 'fries2'],
   ],
   Drinks: [
-    ['coke', 'Medium Coke', 'Coca-Cola mediana', 3900, 'coca-cola'],
-    ['cokeL', 'Large Coke', 'Coca-Cola grande', 4200, 'coca-cola'],
-    ['zero', 'Medium Coke Zero', 'Coca-Cola Zero mediana', 3900, 'coca-cola-zero'],
-    ['zeroL', 'Large Coke Zero', 'Coca-Cola Zero grande', 4200, 'coca-cola-zero'],
-    ['sprite', 'Medium Sprite Zero', 'Sprite Zero mediana', 3900, 'sprite-zero'],
-    ['fanta', 'Medium Fanta Zero', 'Fanta Zero mediana', 3900, 'fanta'],
+    ['coke', 'Medium Coke', 'Coca-Cola mediana', 'coca-cola'],
+    ['cokeL', 'Large Coke', 'Coca-Cola grande', 'coca-cola'],
+    ['zero', 'Medium Coke Zero', 'Coca-Cola Zero mediana', 'coca-cola-zero'],
+    ['zeroL', 'Large Coke Zero', 'Coca-Cola Zero grande', 'coca-cola-zero'],
+    ['sprite', 'Medium Sprite Zero', 'Sprite Zero mediana', 'sprite-zero'],
+    ['fanta', 'Medium Fanta Zero', 'Fanta Zero mediana', 'fanta'],
   ],
   Desserts: [
-    ['oreo', 'Oreo McFlurry', 'McFlurry Oreo', 4700, 'oreo-mcflurry'],
-    ['mm', 'M&M’s McFlurry', 'McFlurry M&M’s', 5700, 'oreo-mcflurry'],
+    ['oreo', 'Oreo McFlurry', 'McFlurry Oreo', 'oreo-mcflurry'],
+    ['mm', 'M&M’s McFlurry', 'McFlurry M&M’s', 'oreo-mcflurry'],
   ],
   Combos: [
-    ['macMeal', 'Big Mac Meal', 'Big Mac mediano', 17400, 'big-mac2'],
-    ['macLarge', 'Large Big Mac Meal', 'Big Mac grande', 20400, 'big-mac2'],
-    ['quarterMeal', 'Quarter Pounder Meal', 'Cuarto de Libra mediano', 18100, 'quarter-pounder2'],
-    ['quarterLarge', 'Large Quarter Pounder Meal', 'Cuarto de Libra grande', 21100, 'quarter-pounder2'],
-    [
-      'doubleMeal',
-      'Double Quarter Pounder Meal',
-      'Doble Cuarto de Libra mediano',
-      21300,
-      'double-quarter-pounder2',
-    ],
-    [
-      'doubleLarge',
-      'Large Double Quarter Pounder Meal',
-      'Doble Cuarto de Libra grande',
-      24300,
-      'double-quarter-pounder2',
-    ],
-    [
-      'tripleMeal',
-      'Triple Cheeseburger Meal',
-      'Triple con queso mediano',
-      18200,
-      'triple-cheeseburger2',
-    ],
-    [
-      'tripleLarge',
-      'Large Triple Cheeseburger Meal',
-      'Triple con queso grande',
-      21200,
-      'triple-cheeseburger2',
-    ],
-    ['nificaMeal', 'McNífica Meal', 'McNífica mediano', 18300, 'quarter-pounder2'],
-    ['chickenMeal', 'McChicken Meal', 'McPollo mediano', 10000, 'crispy'],
-    ['crispyMeal', 'Deluxe McCrispy Meal', 'McCrispy Chicken Deluxe mediano', 15100, 'crispy'],
-    ['n10Meal', 'McNuggets Meal · 10 pc', 'McNuggets x10 mediano', 16600, 'chicken-mcnuggets2'],
-    ['n10Large', 'Large McNuggets Meal · 10 pc', 'McNuggets x10 grande', 19600, 'chicken-mcnuggets2'],
-    ['n20Meal', 'McNuggets Meal · 20 pc', 'McNuggets x20 mediano', 21100, 'chicken-mcnuggets2'],
-    ['happy', 'Hamburger Happy Meal', 'Cajita Feliz hamburguesa', 14000, 'hamburger-happy-meal'],
-    [
-      'happyCheese',
-      'Cheeseburger Happy Meal',
-      'Cajita Feliz hamburguesa con queso',
-      14200,
-      'cheeseburger-happy-meal',
-    ],
-    [
-      'happy4',
-      'Happy Meal · 4 McNuggets',
-      'Cajita Feliz McNuggets x4',
-      14200,
-      'chicken-mcnuggets-happy-meal',
-    ],
-    [
-      'happy6',
-      'Happy Meal · 6 McNuggets',
-      'Cajita Feliz McNuggets x6',
-      15400,
-      'chicken-mcnuggets-happy-meal',
-    ],
+    ['macMeal', 'Big Mac Meal', 'Big Mac mediano', 'big-mac2'],
+    ['macLarge', 'Large Big Mac Meal', 'Big Mac grande', 'big-mac2'],
+    ['quarterMeal', 'Quarter Pounder Meal', 'Cuarto de Libra mediano', 'quarter-pounder2'],
+    ['quarterLarge', 'Large Quarter Pounder Meal', 'Cuarto de Libra grande', 'quarter-pounder2'],
+    ['doubleMeal', 'Double Quarter Pounder Meal', 'Doble Cuarto de Libra mediano', 'double-quarter-pounder2'],
+    ['doubleLarge', 'Large Double Quarter Pounder Meal', 'Doble Cuarto de Libra grande', 'double-quarter-pounder2'],
+    ['tripleMeal', 'Triple Cheeseburger Meal', 'Triple con queso mediano', 'triple-cheeseburger2'],
+    ['tripleLarge', 'Large Triple Cheeseburger Meal', 'Triple con queso grande', 'triple-cheeseburger2'],
+    ['nificaMeal', 'McNífica Meal', 'McNífica mediano', 'quarter-pounder2'],
+    ['chickenMeal', 'McChicken Meal', 'McPollo mediano', 'crispy'],
+    ['crispyMeal', 'Deluxe McCrispy Meal', 'McCrispy Chicken Deluxe mediano', 'crispy'],
+    ['n10Meal', 'McNuggets Meal · 10 pc', 'McNuggets x10 mediano', 'chicken-mcnuggets2'],
+    ['n10Large', 'Large McNuggets Meal · 10 pc', 'McNuggets x10 grande', 'chicken-mcnuggets2'],
+    ['n20Meal', 'McNuggets Meal · 20 pc', 'McNuggets x20 mediano', 'chicken-mcnuggets2'],
+    ['happy', 'Hamburger Happy Meal', 'Cajita Feliz hamburguesa', 'hamburger-happy-meal'],
+    ['happyCheese', 'Cheeseburger Happy Meal', 'Cajita Feliz hamburguesa con queso', 'cheeseburger-happy-meal'],
+    ['happy4', 'Happy Meal · 4 McNuggets', 'Cajita Feliz McNuggets x4', 'chicken-mcnuggets-happy-meal'],
+    ['happy6', 'Happy Meal · 6 McNuggets', 'Cajita Feliz McNuggets x6', 'chicken-mcnuggets-happy-meal'],
   ],
 };
+export const groups = Object.fromEntries(
+  Object.entries(groupRows).map(([category, rows]) => [
+    category,
+    rows.map(([id, name, local, image]) => {
+      const price = appdata.AR.prices[id];
+      if (!(price > 0)) throw new Error(`Missing Argentina app price: ${id}`);
+      return [id, name, local, price, image];
+    }),
+  ]),
+);
