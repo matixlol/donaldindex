@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Donald Index · McDonald’s prices around the world</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="images/big-mac2.webp" />
+  <script type="module" src="app.js"></script>
+  <header>
+    <div class="wrap hero">
+      <div>
+        <h1>Donald Index</h1>
+        <p>
+          How do McDonald’s prices in Buenos Aires compare<br />
+          with the rest of the world?
+        </p>
+      </div>
+      <img src="world.svg" alt="" />
+      <button id="about">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v5M10 5.5v2" /></svg
+        >Sources & method
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-label="Comparison settings">
+      <div class="base">
+        <span class="flag">🇦🇷</span>
+        <div>Argentina<small>Lavalle 964, Buenos Aires</small></div>
+      </div>
+      <i>vs</i>
+      <label class="country"
+        ><span id="flag" class="flag"></span
+        ><select aria-label="Compare against" id="country"></select
+      ></label>
+      <div class="exchange">
+        <div>ARS exchange rate<small id="quote"></small></div>
+        <label><select aria-label="ARS exchange rate" id="rate"></select></label>
+      </div>
+    </section>
+    <div class="toolbar">
+      <nav aria-label="Menu categories"></nav>
+      <label id="sort"
+        ><svg
+          width="17"
+          height="17"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
+        ><select aria-label="Sort by">
+          <option>Menu order</option>
+          <option>Biggest gap</option>
+          <option>Lowest price</option>
+          <option>Highest price</option>
+        </select></label
+      >
+    </div>
+    <p id="context"></p>
+    <div class="board">
+      <table>
+        <thead>
+          <tr>
+            <th>Menu item</th>
+            <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
+            <th id="other"></th>
+            <th>vs Argentina</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <footer>
+      <span id="status" aria-live="polite"></span
+      ><span>Independent project. Not affiliated with McDonald’s.</span>
+    </footer>
+  </main>
+  <dialog aria-labelledby="heading">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <article></article>
+  </dialog>
+</html>
