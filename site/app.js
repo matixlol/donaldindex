@@ -56,7 +56,7 @@ function render() {
   const ars = rates[rate.value].sell;
   const date = menu.date || observed;
   $('#offers p').textContent =
-    'Public pickup offers are included by default. Only matching items and sizes change a comparison price. Bundles and conditional offers stay listed below. Personalized in-app coupons are not included. Offers may have ended or vary by account.';
+    'Public offers are included by default. Only matching items and sizes change a comparison price. Bundles and conditional offers stay listed below. Personalized in-app coupons are not included. Offers may have ended or vary by account.';
   $('#lists').innerHTML =
     offerList('AR', `🇦🇷 ${referenceName} · Pickup`, 'ARS', ars) +
     offerList(country.value, `${menu.flag} ${menu.name}`, menu.currency, menu.perDollar);
@@ -125,7 +125,7 @@ function sources(item) {
   const arMeta = appdata.AR;
   const arRestaurant = `${arMeta.restaurant.name}, ${arMeta.restaurant.address}`;
   $('article').innerHTML = `<h2 id="heading">${esc(name || 'Sources & method')}</h2>
-    <p>Menu snapshot: ${esc(date)}. Argentina app snapshot: ${esc(arMeta.date)}. Public app pickup offers are included by default; switch them off to compare regular prices. Personalized in-app coupons require signing in and are not included.</p>
+    <p>Menu snapshot: ${esc(date)}. Argentina app snapshot: ${esc(arMeta.date)}. Public offers are included by default; switch them off to compare regular prices. Personalized in-app coupons require signing in and are not included.</p>
     <h3>🇦🇷 Argentina ${item ? `· ARS ${number(ar.price)}` : ''}</h3>
     ${item ? offerInfo(ar, 'ARS') : ''}
     <p>${esc(local ? `${local}. ` : '')}${link(reference, arMeta.source)} pickup at ${esc(arRestaurant)}. Large drinks and meals include the listed size upgrade. ${link(arMeta.apiUrl, 'Public menu endpoint')}.</p>

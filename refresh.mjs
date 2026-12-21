@@ -9,6 +9,7 @@ const REQUEST_GAP_MS = 3000;
 
 export const markets = {
   AR: {
+    kind: 'arcos',
     host: 'https://api-mcd-ecommerce-ar.appmcdonalds.com',
     country: 'AR',
     currency: 'ARS',
@@ -64,6 +65,7 @@ export const markets = {
     offerItems: { 2760: 'chickenMeal' },
   },
   BR: {
+    kind: 'arcos',
     host: 'https://api-mcd-ecommerce-br.appmcdonalds.com',
     country: 'BR',
     currency: 'BRL',
@@ -103,6 +105,7 @@ export const markets = {
     },
   },
   MX: {
+    kind: 'arcos',
     host: 'https://api-mcd-ecommerce-mx.appmcdonalds.com',
     country: 'MX',
     currency: 'MXN',
@@ -143,6 +146,34 @@ export const markets = {
       50317: 'macMeal',
       50138: 'macLarge',
     },
+  },
+  JP: {
+    kind: 'japan-html',
+    country: 'JP',
+    currency: 'JPY',
+    source: 'McDonald’s Japan official menu',
+    sourceUrl: 'https://www.mcdonalds.co.jp/menu/',
+    pages: {
+      burger: 'https://www.mcdonalds.co.jp/menu/burger/',
+      set: 'https://www.mcdonalds.co.jp/menu/set/',
+      dessert: 'https://www.mcdonalds.co.jp/menu/dessert/',
+      happyset: 'https://www.mcdonalds.co.jp/menu/happyset/',
+    },
+    products: {
+      mac: { page: 'burger', id: '1210', name: 'ビッグマック®' },
+      cheese: { page: 'burger', id: '1020', name: 'チーズバーガー' },
+      macMeal: { page: 'set', id: '800000', name: 'ビッグマック® セット' },
+      happy: { page: 'happyset', id: '800051', name: 'ハンバーガー ハッピーセット®' },
+      happyCheese: { page: 'happyset', id: '800050', name: 'チーズバーガー ハッピーセット®' },
+      oreo: { page: 'dessert', id: '8614', name: 'マックフルーリー® オレオ® クッキー' },
+    },
+    sizes: {
+      '2010': { small: 'S', medium: 'M', large: 'L' },
+      '3110': { coke: 'M', cokeL: 'L' },
+      '3270': { zero: 'M', zeroL: 'L' },
+    },
+    lunchCategory: 'ひるまック',
+    lunchItemIds: { 800043: 'macMeal' },
   },
 };
 
@@ -297,7 +328,39 @@ async function fetchJson(url, cfg) {
   return response.json();
 }
 
-async function refreshMarket(code, cfg, pause) {
+async function fetchText(url) {
+  const response = await fetch(url, {
+    headers: {
+      Accept: 'text/html,application/xhtml+xml',
+      'User-Agent': 'donaldindex-refresh/1.0',
+    },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response.text();
+}
+
+export function parseJapanProducts(html) {
+  const products = [];
+  const pattern =
+    /"id":"(\d+)","name":"([^"]+)","brand":"[^"]*","is_set":"[^"]*","category":"([^"]*)","variant":[^,]*,"coupon":[^,]*,"price":"?(\d+)"?/g;
+  for (const match of html.matchAll(pattern)) {
+    products.push({ id: match[1], name: match[2], category: match[3], price: Number(match[4]) });
+  }
+  return products;
+}
+
+export function parseJapanSizes(html) {
+  const sizes = {};
+  const pattern =
+    /pdp__product-info-quantity'>([SML])サイズ<\/span>[\s\S]{0,500}?product-section-price-primary-val'>([\d,]+)~?<\/span>/g;
+  for (const match of html.matchAll(pattern)) {
+    sizes[match[1]] = Number(match[2].replaceAll(',', ''));
+  }
+  return sizes;
+}
+
+async function refreshArcos(code, cfg, pause) {
   const restaurantUrl = `${cfg.host}/restaurants/code/${encodeURIComponent(cfg.restaurantCode)}?area=${cfg.area}`;
   await pause();
   const restaurant = await fetchJson(restaurantUrl, cfg);
@@ -336,6 +399,55 @@ async function refreshMarket(code, cfg, pause) {
   };
 }
 
+async function refreshJapan(code, cfg, pause) {
+  const pages = {};
+  for (const [name, url] of Object.entries(cfg.pages)) {
+    await pause();
+    pages[name] = parseJapanProducts(await fetchText(url));
+  }
+  const prices = {};
+  for (const [item, expected] of Object.entries(cfg.products)) {
+    const matches = pages[expected.page].filter(
+      (product) => product.id === expected.id && product.name === expected.name,
+    );
+    const values = [...new Set(matches.map((product) => product.price))];
+    if (!values.length || values.length > 1 || !(values[0] > 0)) {
+      throw new Error(`Missing or ambiguous Japan product: ${item}/${expected.id}`);
+    }
+    prices[item] = values[0];
+  }
+  for (const [productId, sizeMap] of Object.entries(cfg.sizes)) {
+    await pause();
+    const sizes = parseJapanSizes(await fetchText(`https://www.mcdonalds.co.jp/products/${productId}/`));
+    for (const [item, size] of Object.entries(sizeMap)) {
+      if (!(sizes[size] > 0)) throw new Error(`Missing Japan size: ${productId}/${size}`);
+      prices[item] = sizes[size];
+    }
+  }
+  const offers = pages.set
+    .filter((product) => product.category === cfg.lunchCategory)
+    .map((product) => ({
+      name: product.name,
+      price: product.price,
+      terms: `${cfg.lunchCategory} weekday lunch offer · Official starting price`,
+      url: cfg.pages.set,
+      ...(cfg.lunchItemIds[product.id] ? { item: cfg.lunchItemIds[product.id] } : {}),
+    }));
+  if (!offers.length) throw new Error(`No Japan lunch offers found for ${code}`);
+  const checked = new Date().toISOString();
+  const date = formatDate(checked);
+  for (const offer of offers) offer.date = date;
+  return {
+    checked,
+    date,
+    currency: cfg.currency,
+    source: cfg.source,
+    sourceUrl: cfg.sourceUrl,
+    prices,
+    offers,
+  };
+}
+
 function fresh(entry, now = Date.now()) {
   const checked = Date.parse(entry?.checked);
   return Number.isFinite(checked) && now - checked < CACHE_MS && now >= checked;
@@ -359,7 +471,8 @@ async function main() {
       continue;
     }
     try {
-      const entry = await refreshMarket(code, cfg, async () => {
+      const refresh = cfg.kind === 'japan-html' ? refreshJapan : refreshArcos;
+      const entry = await refresh(code, cfg, async () => {
         await pause();
         previousRequest = Date.now();
       });

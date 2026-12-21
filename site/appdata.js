@@ -875,5 +875,65 @@ export const appdata = {
         "date": "21 Dec 2026"
       }
     ]
+  },
+  "JP": {
+    "checked": "2026-12-21T19:40:14.122Z",
+    "date": "21 Dec 2026",
+    "currency": "JPY",
+    "source": "McDonald’s Japan official menu",
+    "sourceUrl": "https://www.mcdonalds.co.jp/menu/",
+    "prices": {
+      "mac": 500,
+      "cheese": 240,
+      "macMeal": 770,
+      "happy": 510,
+      "happyCheese": 540,
+      "oreo": 290,
+      "small": 220,
+      "medium": 350,
+      "large": 400,
+      "coke": 290,
+      "cokeL": 340,
+      "zero": 290,
+      "zeroL": 340
+    },
+    "offers": [
+      {
+        "name": "ひるまック ザクザクジューシーマック セット",
+        "price": 650,
+        "terms": "ひるまック weekday lunch offer · Official starting price",
+        "url": "https://www.mcdonalds.co.jp/menu/set/",
+        "date": "21 Dec 2026"
+      },
+      {
+        "name": "ひるまック てりやきマックバーガー セット",
+        "price": 600,
+        "terms": "ひるまック weekday lunch offer · Official starting price",
+        "url": "https://www.mcdonalds.co.jp/menu/set/",
+        "date": "21 Dec 2026"
+      },
+      {
+        "name": "ひるまック ビッグマック® セット",
+        "price": 690,
+        "terms": "ひるまック weekday lunch offer · Official starting price",
+        "url": "https://www.mcdonalds.co.jp/menu/set/",
+        "date": "21 Dec 2026",
+        "item": "macMeal"
+      },
+      {
+        "name": "ひるまック ダブルチーズバーガー セット",
+        "price": 670,
+        "terms": "ひるまック weekday lunch offer · Official starting price",
+        "url": "https://www.mcdonalds.co.jp/menu/set/",
+        "date": "21 Dec 2026"
+      },
+      {
+        "name": "ひるまック フィレオフィッシュ® セット",
+        "price": 630,
+        "terms": "ひるまック weekday lunch offer · Official starting price",
+        "url": "https://www.mcdonalds.co.jp/menu/set/",
+        "date": "21 Dec 2026"
+      }
+    ]
   }
 };

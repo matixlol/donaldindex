@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { appdata } from './site/appdata.js';
 import { groups, menus, observed, offers, quote, reference, rates } from './site/data.js';
-import { CACHE_MS, buildOffers, priceOf, resolvePrices, markets } from './refresh.mjs';
+import {
+  CACHE_MS,
+  buildOffers,
+  markets,
+  parseJapanProducts,
+  parseJapanSizes,
+  priceOf,
+  resolvePrices,
+} from './refresh.mjs';
 
 test('official offers keep purchase conditions and do not overwrite list prices', () => {
   for (const [market, deals] of Object.entries(offers)) {
@@ -60,6 +68,24 @@ test('Argentina menu prices come from the Obelisco app snapshot', () => {
   }
 });
 
+test('Japan uses the live official menu and keeps lunch offers separate', () => {
+  const jp = appdata.JP;
+  assert.ok(Date.parse(jp.checked));
+  assert.equal(jp.date, '21 Dec 2026');
+  assert.equal(jp.currency, 'JPY');
+  assert.equal(jp.sourceUrl, 'https://www.mcdonalds.co.jp/menu/');
+  assert.equal(Object.keys(jp.prices).length, 13);
+  assert.deepEqual(jp.prices, menus.JP.prices);
+  assert.equal(menus.JP.date, jp.date);
+  assert.equal(menus.JP.source, jp.source);
+  assert.equal(quote('JP', 'macMeal', 770, true).price, 690);
+  assert.equal(quote('JP', 'macMeal', 770, false).price, 770);
+  assert.equal(quote('JP', 'macMeal', 650, true).price, 650);
+  assert.ok(jp.offers.every((offer) => offer.price > 0 && offer.date === jp.date));
+  assert.ok(jp.offers.some((offer) => offer.item === 'macMeal' && offer.price === 690));
+  assert.ok(jp.offers.every((offer) => offer.url === 'https://www.mcdonalds.co.jp/menu/set/'));
+});
+
 test('offers respect purchase conditions, size, time restrictions and the lower regular price', () => {
   assert.equal(quote('BR', 'cheese', 16.9, true).price, 11.83);
   assert.equal(quote('BR', 'cheese', 16.9, true).offer.item, 'cheese');
@@ -75,6 +101,19 @@ test('offers respect purchase conditions, size, time restrictions and the lower 
   assert.equal(quote('BR', 'mm', 16.9, true).price, 16.9);
   assert.equal(quote('US', 'medium', 3.99, true).price, 3.99);
   assert.equal(quote('AR', 'happy6', appdata.AR.prices.happy6, true).price, appdata.AR.prices.happy6);
+});
+
+test('Japan HTML parsers read prices and S/M/L sizes', () => {
+  const products = parseJapanProducts(
+    '{"id":"1210","name":"ビッグマック®","brand":"MCD","is_set":"no","category":"バーガー","variant":undefined,"coupon":undefined,"price":500,"quantity":undefined}',
+  );
+  assert.deepEqual(products, [
+    { id: '1210', name: 'ビッグマック®', category: 'バーガー', price: 500 },
+  ]);
+  const sizes = parseJapanSizes(
+    "<span class='font-semibold x pdp__product-info-quantity'>Sサイズ</span><span class='x product-section-price-primary-val'>220~</span><span class='x pdp__product-info-quantity'>Mサイズ</span><span class='x product-section-price-primary-val'>350~</span>",
+  );
+  assert.deepEqual(sizes, { S: 220, M: 350 });
 });
 
 test('each matched item has a traceable menu and images', () => {
@@ -126,5 +165,5 @@ test('refresh helpers validate prices and preserve offer conditions', () => {
   assert.equal(offers.length, 2);
   assert.ok(offers.every((offer) => offer.item === 'thing'));
   assert.ok(offers.some((offer) => offer.price === 7.5 && /daily 15:00–17:00/.test(offer.terms)));
-  assert.ok(Object.keys(markets).join(',') === 'AR,BR,MX');
+  assert.equal(Object.keys(markets).join(','), 'AR,BR,MX,JP');
 });
