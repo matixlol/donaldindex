@@ -62,12 +62,6 @@ h1 {
   margin: 13px 0 0;
   letter-spacing: -0.025em;
 }
-.hero img {
-  width: 37%;
-  position: absolute;
-  right: 12%;
-  top: 10%;
-}
 #about {
   position: absolute;
   right: 0;
@@ -171,11 +165,6 @@ select:hover {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-#rate {
-  font-size: 15px;
-  background: #faf9f5;
-  border-color: #e4e1da;
 }
 .toolbar,
 footer {
@@ -482,10 +471,6 @@ a {
     gap: 10px;
     font-size: 14px;
   }
-  .hero img {
-    right: 4%;
-    top: 22%;
-  }
   .hero p {
     font-size: 16px;
   }
@@ -512,14 +497,6 @@ a {
   .hero {
     height: 198px;
   }
-  .hero img {
-    right: 0;
-    top: 29%;
-    width: 33%;
-  }
-  .hero p {
-    max-width: 62%;
-  }
   .hero br {
     display: none;
   }
@@ -540,9 +517,6 @@ a {
   .exchange small {
     display: inline;
     margin-left: 12px;
-  }
-  #rate {
-    padding-block: 7px;
   }
   tbody {
     font-size: 15px;
@@ -587,18 +561,12 @@ a {
     height: 180px;
     padding: 20px 6px 0;
   }
-  .hero img {
-    width: 37%;
-    top: 35%;
-    right: -2%;
-  }
   h1 {
     font-size: clamp(32px, 9.4vw, 48px);
   }
   .hero p {
     font-size: 14px;
     margin-top: 9px;
-    max-width: 64%;
   }
   #about {
     top: 12px;
@@ -642,10 +610,6 @@ a {
   .exchange small {
     display: block;
     margin: 1px 0 0;
-  }
-  #rate {
-    font-size: 13px;
-    padding: 7px 25px 7px 10px;
   }
   .toolbar {
     margin: 16px 0 12px;

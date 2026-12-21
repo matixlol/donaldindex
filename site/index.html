@@ -10,12 +10,11 @@
     <div class="wrap hero">
       <div>
         <h1>Donald Index</h1>
-        <p>
+        <p id="hero-subtitle">
           How do McDonald’s prices in Buenos Aires compare<br />
           with the rest of the world?
         </p>
       </div>
-      <img src="world.svg" alt="" />
       <button id="about">
         <svg
           width="17"
@@ -27,12 +26,12 @@
         >
           <circle cx="10" cy="10" r="8" />
           <path d="M10 9v5M10 5.5v2" /></svg
-        >Sources & method
+        ><span id="about-label">Sources &amp; method</span>
       </button>
     </div>
   </header>
   <main class="wrap">
-    <section aria-label="Comparison settings">
+    <section id="settings" aria-label="Comparison settings">
       <div class="base">
         <span class="flag">🇦🇷</span>
         <div>Argentina<small>Obelisco · Av. Corrientes 992</small></div>
@@ -43,15 +42,16 @@
         ><select aria-label="Compare against" id="country"></select
       ></label>
       <div class="exchange">
-        <div>ARS exchange rate<small id="quote"></small></div>
-        <label><select aria-label="ARS exchange rate" id="rate"></select></label>
+        <div><span id="exchange-label">ARS exchange rate</span><small id="quote"></small></div>
       </div>
     </section>
     <div class="toolbar">
       <nav aria-label="Menu categories"></nav>
       <div class="toolbar-actions">
         <label id="offer-toggle"
-          ><input id="discounts" type="checkbox" role="switch" checked />Include offers</label
+          ><input id="discounts" type="checkbox" role="switch" checked /><span id="offer-label"
+            >Include offers</span
+          ></label
         >
         <label id="sort"
           ><svg
@@ -79,10 +79,10 @@
       <table>
         <thead>
           <tr>
-            <th>Menu item</th>
+            <th id="item-heading">Menu item</th>
             <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
             <th id="other"></th>
-            <th>vs Argentina</th>
+            <th id="diff-heading">vs Argentina</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -90,7 +90,7 @@
     </div>
     <footer>
       <span id="status" aria-live="polite"></span
-      ><span>Independent project. Not affiliated with McDonald’s.</span>
+      ><span id="disclaimer">Independent project. Not affiliated with McDonald’s.</span>
     </footer>
   </main>
   <dialog aria-labelledby="heading">

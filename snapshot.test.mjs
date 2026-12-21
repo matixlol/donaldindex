@@ -10,6 +10,7 @@ import {
   parseJapanProducts,
   parseJapanSizes,
   priceOf,
+  resolveGmaPrices,
   resolvePrices,
 } from './refresh.mjs';
 
@@ -56,6 +57,36 @@ test('native app snapshots cover Argentina, Brazil and Mexico with sources and d
   assert.ok(appdata.AR.offers.some((offer) => offer.item === 'chickenMeal'));
   assert.ok(appdata.BR.offers.some((offer) => offer.item === 'cheese'));
   assert.ok(appdata.MX.offers.some((offer) => offer.item === 'macMeal'));
+});
+
+test('GMA app snapshots cover the United States and United Kingdom', () => {
+  for (const [code, host, currency, pricing, restaurant, address] of [
+    ['US', 'us-prod.api.mcd.com', 'USD', 'NET', 'Times Square', /1528 Broadway/],
+    ['GB', 'eu-prod.api.mcd.com', 'GBP', 'GROSS', 'Leicester Square', /48 Leicester Square/],
+  ]) {
+    const app = appdata[code];
+    assert.ok(Date.parse(app.checked), code);
+    assert.equal(app.currency, currency);
+    assert.equal(app.pricing, pricing);
+    assert.equal(app.source, 'McDonald’s App');
+    assert.equal(app.restaurant.name, restaurant);
+    assert.match(app.restaurant.address, address);
+    assert.match(new URL(app.sourceUrl).hostname, /^www\.mcdonalds\./);
+    assert.equal(new URL(app.apiUrl).hostname, host);
+    assert.match(app.apiUrl, /\/restaurants\/\d+\/menus$/);
+    assert.ok(Object.keys(app.prices).length >= 20, code);
+    for (const [id, price] of Object.entries(app.prices)) {
+      assert.ok(Number.isFinite(price) && price > 0, `${code}: ${id}`);
+    }
+    assert.equal(menus[code].url, app.sourceUrl);
+    assert.equal(menus[code].apiUrl, app.apiUrl);
+    assert.equal(menus[code].date, app.date);
+    assert.equal(menus[code].source, app.source);
+    assert.equal(menus[code].official, true);
+    assert.deepEqual(menus[code].prices, app.prices);
+  }
+  assert.ok('mac' in appdata.US.prices && 'macMeal' in appdata.US.prices);
+  assert.ok('mac' in appdata.GB.prices && 'quarterMeal' in appdata.GB.prices);
 });
 
 test('Argentina menu prices come from the Obelisco app snapshot', () => {
@@ -125,9 +156,8 @@ test('each matched item has a traceable menu and images', () => {
       assert.equal(new URL(menu.url + (menu.paths?.[id] || '')).protocol, 'https:');
     }
   }
-  for (const key of ['Official', 'MEP', 'Blue']) {
-    assert.ok(rates[key].sell > 0 && Date.parse(rates[key].date));
-  }
+  assert.deepEqual(Object.keys(rates), ['Official']);
+  assert.ok(rates.Official.sell > 0 && Date.parse(rates.Official.date));
 });
 
 test('refresh helpers validate prices and preserve offer conditions', () => {
@@ -165,5 +195,36 @@ test('refresh helpers validate prices and preserve offer conditions', () => {
   assert.equal(offers.length, 2);
   assert.ok(offers.every((offer) => offer.item === 'thing'));
   assert.ok(offers.some((offer) => offer.price === 7.5 && /daily 15:00–17:00/.test(offer.terms)));
-  assert.equal(Object.keys(markets).join(','), 'AR,BR,MX,JP');
+  const gma = {
+    channelMenus: {
+      pricing: 'GROSS',
+      currency: { decimalDigits: 2 },
+      channels: {
+        GMA_PICKUP: {
+          productLookup: {
+            5: { base: [729, 0, 0] },
+            8936: { base: [1179, 0, 0] },
+          },
+          menus: [{
+            groups: [{
+              items: [{
+                ID: 5,
+                options: [
+                  { ID: 5, price: 729, sizeCodeId: 0 },
+                  { ID: 8936, price: 1179, sizeCodeId: 2 },
+                ],
+              }],
+            }],
+          }],
+        },
+      },
+    },
+  };
+  assert.deepEqual(resolveGmaPrices(gma, { mac: '5', macMeal: '8936' }), {
+    mac: 7.29,
+    macMeal: 11.79,
+  });
+  assert.throws(() => resolveGmaPrices(gma, { missing: '999' }), /Missing GMA product/);
+  assert.throws(() => resolveGmaPrices({}, { thing: '1' }), /GMA_PICKUP channel not found/);
+  assert.equal(Object.keys(markets).join(','), 'AR,BR,MX,JP,US,GB');
 });

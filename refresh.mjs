@@ -175,7 +175,116 @@ export const markets = {
     lunchCategory: 'ひるまック',
     lunchItemIds: { 800043: 'macMeal' },
   },
+  US: {
+    kind: 'gma-app',
+    country: 'US',
+    market: 'US',
+    language: 'en-US',
+    currency: 'USD',
+    source: 'McDonald’s App',
+    sourceUrl: 'https://www.mcdonalds.com/us/en-us/full-menu.html',
+    authUrl: 'https://us-prod.api.mcd.com/v1/security/auth/token',
+    menuUrl: 'https://us-prod.api.mcd.com/us/gma/api/v1/restaurants/39147/menus',
+    clientIdEnv: 'MCD_US_CLIENT_ID',
+    clientSecretEnv: 'MCD_US_CLIENT_SECRET',
+    restaurant: {
+      id: '39147',
+      name: 'Times Square',
+      code: '39147',
+      address: '1528 Broadway',
+      city: 'New York, NY 10036',
+    },
+    map: {
+      mac: '5',
+      cheese: '3',
+      quarter: '7',
+      double: '3426',
+      triple: '780',
+      chicken: '4314',
+      crispy: '370',
+      n6: '60',
+      n10: '5280',
+      n20: '61',
+      small: '6050',
+      medium: '8932',
+      large: '6053',
+      coke: '521',
+      cokeL: '522',
+      zero: '2184',
+      zeroL: '2185',
+      sprite: '721',
+      oreo: '3832',
+      mm: '3830',
+      macMeal: '8936',
+      macLarge: '6173',
+      quarterMeal: '8941',
+      quarterLarge: '6323',
+      doubleMeal: '8939',
+      doubleLarge: '6233',
+      tripleMeal: '8954',
+      tripleLarge: '8666',
+      crispyMeal: '369',
+      n10Meal: '8946',
+      n10Large: '3065',
+      happy: '6975',
+      happyCheese: '7001',
+      happy4: '7002',
+      happy6: '7780',
+    },
+  },
+  GB: {
+    kind: 'gma-app',
+    country: 'UK',
+    market: 'UK',
+    language: 'en-GB',
+    currency: 'GBP',
+    source: 'McDonald’s App',
+    sourceUrl: 'https://www.mcdonalds.com/gb/en-gb/menu.html',
+    authUrl: 'https://eu-prod.api.mcd.com/v1/security/auth/token',
+    menuUrl: 'https://eu-prod.api.mcd.com/uk/gma/api/v1/restaurants/8261495/menus',
+    clientIdEnv: 'MCD_UK_CLIENT_ID',
+    clientSecretEnv: 'MCD_UK_CLIENT_SECRET',
+    restaurant: {
+      id: '8261495',
+      name: 'Leicester Square',
+      code: '8261495',
+      address: '48 Leicester Square',
+      city: 'City of Westminster, WC2H 7LU',
+    },
+    map: {
+      mac: '1100',
+      cheese: '1010',
+      quarter: '1060',
+      double: '1210',
+      chicken: '1472',
+      n6: '1400',
+      n20: '1420',
+      small: '4800',
+      medium: '4810',
+      large: '4820',
+      coke: '3005',
+      cokeL: '3010',
+      zero: '3172',
+      zeroL: '3173',
+      sprite: '3405',
+      fanta: '3238',
+      oreo: '6554',
+      macMeal: '6000',
+      macLarge: '6100',
+      quarterMeal: '6020',
+      quarterLarge: '6120',
+      doubleMeal: '6265',
+      doubleLarge: '6270',
+      chickenMeal: '6024',
+      happy: '2879',
+      happyCheese: '2880',
+      happy4: '2881',
+    },
+  },
 };
+
+const GMA_UA =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 export function priceOf(product) {
   const cents = product.price?.amount > 0 ? product.price.amount : product.unifiedPrice?.amount;
@@ -194,6 +303,39 @@ export function resolvePrices(menu, map) {
       throw new Error(`Expected one ${category}/${identifier} for ${item}, found ${found.length}`);
     }
     prices[item] = priceOf(found[0]);
+  }
+  return prices;
+}
+
+export function resolveGmaPrices(response, map) {
+  const channelMenus = response?.channelMenus;
+  const pickup = channelMenus?.channels?.GMA_PICKUP;
+  if (!pickup) throw new Error('GMA_PICKUP channel not found');
+  const lookup = pickup.productLookup || {};
+  const menuIds = new Set();
+  const visit = (group) => {
+    for (const item of group.items || []) {
+      if (item.ID != null) menuIds.add(String(item.ID));
+      for (const option of item.options || []) {
+        if (option.ID != null) menuIds.add(String(option.ID));
+      }
+    }
+    for (const child of group.groups || []) visit(child);
+  };
+  for (const menu of pickup.menus || []) {
+    for (const group of menu.groups || []) visit(group);
+  }
+  const digits = Number(channelMenus.currency?.decimalDigits ?? 2);
+  const divisor = 10 ** digits;
+  const prices = {};
+  for (const [item, rawId] of Object.entries(map)) {
+    const id = String(rawId);
+    const product = lookup[id];
+    if (!product) throw new Error(`Missing GMA product ${id} for ${item}`);
+    if (!menuIds.has(id)) throw new Error(`GMA product ${id} not in pickup menu for ${item}`);
+    const cents = product.base?.[0];
+    if (!Number.isFinite(cents) || cents <= 0) throw new Error(`No GMA price for ${item}`);
+    prices[item] = Math.round(cents) / divisor;
   }
   return prices;
 }
@@ -448,6 +590,69 @@ async function refreshJapan(code, cfg, pause) {
   };
 }
 
+async function refreshGma(code, cfg, pause) {
+  const clientId = process.env[cfg.clientIdEnv];
+  const clientSecret = process.env[cfg.clientSecretEnv];
+  if (!clientId || !clientSecret) {
+    throw new Error(`${code} needs ${cfg.clientIdEnv} and ${cfg.clientSecretEnv}`);
+  }
+  const tokenRequest = async () => {
+    await pause();
+    const response = await fetch(cfg.authUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        Accept: 'application/json',
+        'Accept-Language': cfg.language,
+        'mcd-marketid': cfg.market,
+        'mcd-clientid': clientId,
+        'mcd-sourceapp': 'GMA',
+        'User-Agent': GMA_UA,
+      },
+      body: 'grantType=client_credentials',
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) throw new Error(`${cfg.authUrl}: HTTP ${response.status}`);
+    const data = await response.json();
+    const token = data?.response?.token || data?.token;
+    if (typeof token !== 'string' || !token) throw new Error(`No GMA token for ${code}`);
+    return token;
+  };
+  const token = await tokenRequest();
+  await pause();
+  const response = await fetch(cfg.menuUrl, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json',
+      'Accept-Language': cfg.language,
+      'mcd-marketid': cfg.market,
+      'mcd-clientid': clientId,
+      'mcd-sourceapp': 'GMA',
+      'mcd-uuid': '"',
+      'User-Agent': GMA_UA,
+    },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`${cfg.menuUrl}: HTTP ${response.status}`);
+  const menu = await response.json();
+  const checked = new Date().toISOString();
+  const date = formatDate(checked);
+  const prices = resolveGmaPrices(menu, cfg.map);
+  return {
+    checked,
+    date,
+    currency: cfg.currency,
+    pricing: menu.channelMenus.pricing,
+    source: cfg.source,
+    sourceUrl: cfg.sourceUrl,
+    apiUrl: cfg.menuUrl,
+    restaurant: cfg.restaurant,
+    prices,
+    offers: [],
+  };
+}
+
 function fresh(entry, now = Date.now()) {
   const checked = Date.parse(entry?.checked);
   return Number.isFinite(checked) && now - checked < CACHE_MS && now >= checked;
@@ -471,7 +676,12 @@ async function main() {
       continue;
     }
     try {
-      const refresh = cfg.kind === 'japan-html' ? refreshJapan : refreshArcos;
+      const refresh =
+        cfg.kind === 'japan-html'
+          ? refreshJapan
+          : cfg.kind === 'gma-app'
+            ? refreshGma
+            : refreshArcos;
       const entry = await refresh(code, cfg, async () => {
         await pause();
         previousRequest = Date.now();
