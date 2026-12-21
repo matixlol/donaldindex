@@ -1,4 +1,4 @@
-import { groups, menus, observed, offers, quote, rates, reference, referenceName } from './data.js';
+import { groups, menus, observed, quote, rates, reference, referenceName } from './data.js';
 import { appdata } from './appdata.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -14,7 +14,9 @@ const esc = (value) =>
 const link = (url, name) =>
   `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(name)} ↗</a>`;
 const items = Object.values(groups).flat();
+const offerTooltip = $('#offer-tooltip');
 let category = 'All items';
+let tipTarget = null;
 
 for (const official of [true, false]) {
   const group = document.createElement('optgroup');
@@ -26,15 +28,49 @@ for (const official of [true, false]) {
 }
 for (const type of Object.keys(rates)) rate.add(new Option(type));
 
-function offerList(code, title, currency, perDollar) {
-  const rows = (offers[code] || []).map(
-    ({ name, price, terms, url, date = observed }) => `
-    <li><div>${link(url, name)}<small>${esc(terms)} · ${esc(date)}</small></div>
-    <div>${price === 0 ? 'Free with purchase' : dollars(price / perDollar)}
-    ${price && currency !== 'USD' ? `<small>${esc(currency)} ${number(price)}</small>` : ''}</div></li>`,
-  );
-  return `<div><h3>${esc(title)}</h3>${rows.length ? `<ul>${rows.join('')}</ul>` : '<p>No public offer verified for this menu.</p>'}</div>`;
+function hideTip() {
+  offerTooltip.hidden = true;
+  tipTarget = null;
 }
+
+function showTip(target, force = false) {
+  if (!target?.dataset.tip) return hideTip();
+  if (!force && tipTarget === target && !offerTooltip.hidden) return;
+  tipTarget = target;
+  offerTooltip.textContent = target.dataset.tip;
+  offerTooltip.style.left = '0px';
+  offerTooltip.style.top = '0px';
+  offerTooltip.hidden = false;
+  const rect = target.getBoundingClientRect();
+  const box = offerTooltip.getBoundingClientRect();
+  let left = rect.left + rect.width / 2 - box.width / 2;
+  left = Math.min(Math.max(12, left), window.innerWidth - box.width - 12);
+  let top = rect.top - box.height - 8;
+  if (top < 8) top = rect.bottom + 8;
+  offerTooltip.style.left = `${Math.round(left)}px`;
+  offerTooltip.style.top = `${Math.round(top)}px`;
+}
+
+document.addEventListener('pointerover', (event) => {
+  const target = event.target.closest?.('mark[data-tip]');
+  if (target) showTip(target);
+});
+document.addEventListener('pointerout', (event) => {
+  const target = event.target.closest?.('mark[data-tip]');
+  if (target && !target.contains(event.relatedTarget)) hideTip();
+});
+document.addEventListener('focusin', (event) => {
+  const target = event.target.closest?.('mark[data-tip]');
+  if (target) showTip(target);
+});
+document.addEventListener('focusout', (event) => {
+  if (event.target.closest?.('mark[data-tip]')) hideTip();
+});
+const repositionTip = () => {
+  if (tipTarget) showTip(tipTarget, true);
+};
+window.addEventListener('scroll', repositionTip, true);
+window.addEventListener('resize', repositionTip);
 
 function pricesFor(id, price) {
   const include = $('#discounts').checked;
@@ -45,21 +81,24 @@ function pricesFor(id, price) {
 }
 
 function cell(quote, usd, currency) {
-  const badge = quote.offer
-    ? `<mark>${country.value === 'JP' && currency === 'JPY' ? 'Lunch' : 'Offer'}</mark>`
-    : '';
+  let badge = '';
+  if (quote.offer) {
+    const label = country.value === 'JP' && currency === 'JPY' ? 'Lunch' : 'Offer';
+    const terms =
+      quote.offer.terms.length > 300
+        ? `${quote.offer.terms.slice(0, 299).trimEnd()}…`
+        : quote.offer.terms;
+    const tip = `${quote.offer.name} · ${currency} ${number(quote.offer.price)} (regular ${number(quote.regular)}) · ${terms} · ${quote.offer.date || observed}`;
+    badge = `<mark class="offer-badge" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${label}</mark>`;
+  }
   return `<td>${dollars(usd)} ${badge}<small>${esc(currency)} ${currency === 'USD' ? '' : number(quote.price)}</small></td>`;
 }
 
 function render() {
+  hideTip();
   const menu = menus[country.value];
   const ars = rates[rate.value].sell;
   const date = menu.date || observed;
-  $('#offers p').textContent =
-    'Public offers are included by default. Only matching items and sizes change a comparison price. Bundles and conditional offers stay listed below. Personalized in-app coupons are not included. Offers may have ended or vary by account.';
-  $('#lists').innerHTML =
-    offerList('AR', `🇦🇷 ${referenceName} · Pickup`, 'ARS', ars) +
-    offerList(country.value, `${menu.flag} ${menu.name}`, menu.currency, menu.perDollar);
   $('#flag').textContent = menu.flag;
   $('#quote').textContent = `1 USD = ${number(ars)} ARS`;
   $('#other').innerHTML = `${menu.flag} <span>${esc(menu.name)}</span><b>${esc(country.value)}</b>`;

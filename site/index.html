@@ -47,35 +47,32 @@
         <label><select aria-label="ARS exchange rate" id="rate"></select></label>
       </div>
     </section>
-    <div id="offers">
-      <label><input id="discounts" type="checkbox" role="switch" checked />Include offers</label>
-      <details>
-        <summary>Coupons & deals</summary>
-        <p></p>
-        <div id="lists"></div>
-      </details>
-    </div>
     <div class="toolbar">
       <nav aria-label="Menu categories"></nav>
-      <label id="sort"
-        ><svg
-          width="17"
-          height="17"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+      <div class="toolbar-actions">
+        <label id="offer-toggle"
+          ><input id="discounts" type="checkbox" role="switch" checked />Include offers</label
         >
-          <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
-        ><select aria-label="Sort by">
-          <option>Menu order</option>
-          <option>Biggest gap</option>
-          <option>Lowest price</option>
-          <option>Highest price</option>
-        </select></label
-      >
+        <label id="sort"
+          ><svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
+          ><select aria-label="Sort by">
+            <option>Menu order</option>
+            <option>Biggest gap</option>
+            <option>Lowest price</option>
+            <option>Highest price</option>
+          </select></label
+        >
+      </div>
     </div>
     <p id="context"></p>
     <div class="board">
@@ -100,4 +97,5 @@
     <form method="dialog"><button aria-label="Close">×</button></form>
     <article></article>
   </dialog>
+  <div id="offer-tooltip" role="tooltip" hidden></div>
 </html>
