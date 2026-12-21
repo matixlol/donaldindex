@@ -223,6 +223,62 @@ nav b {
   border: none;
   field-sizing: content;
 }
+#offers {
+  margin: 18px 0;
+  border: 1px dashed #c3a13c;
+  background: #fff8dc;
+  border-radius: 14px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 800;
+}
+summary span {
+  float: right;
+}
+#offers p {
+  margin: 0;
+  color: #625b46;
+  line-height: 1.5;
+}
+#lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 36px;
+  padding-bottom: 16px;
+}
+#lists ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+#lists li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e5d9b0;
+}
+#lists li div:last-child {
+  text-align: right;
+  font-weight: 800;
+  min-width: 76px;
+}
+#lists small {
+  color: #625b46;
+  line-height: 1.45;
+}
+@media (max-width: 700px) {
+  #lists {
+    grid-template-columns: 1fr;
+  }
+  #offers {
+    padding: 0 12px;
+  }
+}
 #context {
   font-size: 13px;
   color: #66625a;
