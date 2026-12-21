@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { groups, menus, observed, offers, reference, rates } from './site/data.js';
+import { groups, menus, observed, offers, quote, reference, rates } from './site/data.js';
 
 test('official offers keep purchase conditions and do not overwrite list prices', () => {
   for (const [market, deals] of Object.entries(offers)) {
@@ -12,8 +12,24 @@ test('official offers keep purchase conditions and do not overwrite list prices'
       if (price === 0) assert.match(terms, /\$1|RM30/);
     }
   }
-  assert.equal(menus.BR.prices.cheese, 16.9);
-  assert.equal(offers.BR.find((deal) => deal.name === 'Cheeseburger').price, 11.83);
+  for (const [code, deals] of Object.entries(offers)) {
+    for (const deal of deals.filter((d) => d.item)) {
+      const regular = code === 'AR'
+        ? Object.values(groups).flat().find(([id]) => id === deal.item)[3]
+        : menus[code].prices[deal.item];
+      assert.ok(regular > 0);
+      assert.equal(quote(code, deal.item, regular, true).price, Math.min(regular, deal.price));
+      assert.equal(quote(code, deal.item, regular, false).price, regular);
+    }
+  }
+});
+
+test('offers respect purchase conditions, size and the lower regular price', () => {
+  assert.equal(quote('US', 'medium', 3.99, true).price, 3.99);
+  assert.equal(quote('AR', 'happy6', 15400, true).price, 15400);
+  assert.equal(quote('JP', 'macMeal', 770, true).price, 690);
+  assert.equal(quote('JP', 'macMeal', 650, true).price, 650);
+  assert.equal(quote('JP', 'mac', 800, true).price, 800);
 });
 
 test('each matched item has a price, thumbnail and traceable menu on both sides', () => {

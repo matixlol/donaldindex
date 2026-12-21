@@ -236,8 +236,51 @@ summary {
   padding: 14px 0;
   font-weight: 800;
 }
-summary span {
+#offers label {
   float: right;
+  height: 46px;
+  font-weight: 750;
+  gap: 7px;
+  cursor: pointer;
+}
+#offers label:after {
+  display: none;
+}
+#discounts {
+  appearance: none;
+  margin: 0;
+  width: 35px;
+  height: 21px;
+  border-radius: 12px;
+  background: #79766d;
+  cursor: pointer;
+}
+#discounts:checked {
+  background: #007349;
+}
+#discounts:before {
+  content: '';
+  display: block;
+  margin: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+}
+#discounts:checked:before {
+  margin-left: 17px;
+}
+td mark {
+  display: inline-block;
+  background: #ffeb9d;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+@media (max-width: 480px) {
+  #offers label, summary { font-size: 12px; }
+  td mark { display: block; width: fit-content; font-size: 9px; }
 }
 #offers p {
   margin: 0;

@@ -47,11 +47,14 @@
         <label><select aria-label="ARS exchange rate" id="rate"></select></label>
       </div>
     </section>
-    <details id="offers">
-      <summary>Coupons & deals <span></span></summary>
-      <p></p>
-      <div id="lists"></div>
-    </details>
+    <div id="offers">
+      <label><input id="discounts" type="checkbox" role="switch" checked />Include offers</label>
+      <details>
+        <summary>Coupons & deals</summary>
+        <p></p>
+        <div id="lists"></div>
+      </details>
+    </div>
     <div class="toolbar">
       <nav aria-label="Menu categories"></nav>
       <label id="sort"

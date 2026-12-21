@@ -1,3 +1,5 @@
+import { pickup } from './pickup.js';
+
 // Dates of access, not claims about when a restaurant last changed its prices.
 export const observed = '21 Dec 2026';
 export const reference =
@@ -5,47 +7,41 @@ export const reference =
 const paulista =
   'https://www.mcdonalds.com.br/restaurantes/sao-paulo/paulista-plt-plt/pedidos/peca-e-retire/';
 const usDeals = 'https://www.mcdonalds.com/us/en-us/deals.html';
-export const offers = {
+export const catalog = {
   AR: [
     {
       name: 'McChicken Meal',
-      price: 8999,
+      item: 'chickenMeal',
       terms: 'Medium McPollo combo',
       url: reference + 'ofertas/mccombo-mediano-mcpollo',
     },
     {
       name: 'Happy Meal',
-      price: 11999,
       terms: 'Choose from eligible mains',
       url: reference + 'ofertas/promocion-cajita-feliz',
     },
     {
       name: 'Double Cheeseburger Meal',
-      price: 11499,
       terms: 'Medium combo',
       url: reference + 'ofertas/doble-carne-doble-queso-mccombo-mediano',
     },
     {
       name: 'Two McFlurrys',
-      price: 8599,
       terms: 'Bundle price for two',
       url: reference + 'ofertas/2-mcflurry',
     },
     {
       name: 'Salted Caramel McFlurry',
-      price: 4499,
       terms: 'Salted caramel only',
       url: reference + 'ofertas/promo-mcflurry-salted-caramel',
     },
     {
       name: 'Two sundaes',
-      price: 5599,
       terms: 'Bundle price for two',
       url: reference + 'ofertas/2-sundae-a-eleccion',
     },
     {
       name: 'Two cones',
-      price: 2200,
       terms: 'Bundle price for two',
       url: reference + 'ofertas/2-conos-promo',
     },
@@ -53,37 +49,36 @@ export const offers = {
   BR: [
     {
       name: 'Cheeseburger',
-      price: 11.83,
-      terms: '30% off the regular R$16.90',
+      item: 'cheese',
+      terms: 'Pickup discount on one sandwich',
       url: paulista + 'sanduiches/cheeseburger',
     },
     {
       name: 'Big Mac Meal',
-      price: 29.9,
+      item: 'macMeal',
       terms: 'Medium fries and a 400 ml soda. Substitutions cost extra.',
       url: paulista + 'promocoes-peca-e-retire/mcoferta-big-mac',
     },
     {
       name: 'McChicken Meal',
-      price: 24.9,
+      item: 'chickenMeal',
       terms: 'Pickup promotion',
       url: paulista + 'promocoes-peca-e-retire/mcoferta-mcchicken',
     },
     {
       name: 'Small Fries',
-      price: 4.9,
+      item: 'small',
       terms: 'Batata Pequena',
       url: paulista + 'promocoes-peca-e-retire/batata-pequena',
     },
     {
       name: 'Large Fries',
-      price: 13.5,
+      item: 'large',
       terms: 'McFritas Grande',
       url: paulista + 'promocoes-peca-e-retire/mcfritas-grande',
     },
     {
       name: 'Two sundaes',
-      price: 10.9,
       terms: 'Bundle price for two',
       url: paulista + 'promocoes-peca-e-retire/2-sundaes',
     },
@@ -114,6 +109,7 @@ export const offers = {
   JP: [
     {
       name: 'Big Mac Meal',
+      item: 'macMeal',
       price: 690,
       terms: 'Starting price for weekday lunch, 10:30–14:00.',
       url: 'https://www.mcdonalds.co.jp/menu/set/',
@@ -136,6 +132,20 @@ export const offers = {
     },
   ],
 };
+export const offers = { ...catalog };
+for (const code of ['AR', 'BR']) {
+  offers[code] = catalog[code]
+    .filter(({ url }) => pickup.prices[url] != null)
+    .map((deal) => ({ ...deal, price: pickup.prices[deal.url], date: pickup.date }));
+}
+
+export function quote(code, id, regular, includeOffers) {
+  const offer = includeOffers && offers[code]?.find(
+    (deal) => deal.item === id && deal.price > 0 && deal.price < regular,
+  );
+  return { regular, offer, price: offer ? offer.price : regular };
+}
+
 export const rates = {
   Official: { sell: 1650, date: '18 Dec 2026' },
   MEP: { sell: 1661.3, date: '20 Dec 2026' },
@@ -190,7 +200,7 @@ export const menus = {
     note: 'Pickup at Av. Paulista 810, São Paulo. McOfertas are meals. Extras cost more.',
     prices: {
       mac: 21.9,
-      cheese: 16.9,
+      cheese: pickup.cheese,
       quarter: 24.9,
       double: 41.9,
       chicken: 19.9,
