@@ -35,7 +35,11 @@ const dateText = (value) => {
   if (Number.isNaN(parsed.getTime())) return value;
   return `${parsed.getUTCDate()} ${monthsEs[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
 };
-const items = Object.values(groups).flat();
+// Regular meals lead; large sizes and Happy Meals go last so they don't bury the burgers.
+const isExtraMeal = ([id]) => /^happy|Large$/.test(id);
+const items = Object.values(groups)
+  .flat()
+  .sort((a, b) => isExtraMeal(a) - isExtraMeal(b));
 const offerTooltip = $('#offer-tooltip');
 let category = 'all';
 let tipTarget = null;

@@ -376,6 +376,7 @@ tbody button {
   padding: 10px 0;
 }
 tbody img {
+  flex: none;
   width: 68px;
   height: 53px;
   object-fit: contain;

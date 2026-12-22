@@ -237,6 +237,26 @@ export const menus = {
 
 // Item ID, name, local menu label, app price and thumbnail. Prices come from the Obelisco app menu.
 const groupRows = {
+  Combos: [
+    ['macMeal', 'Big Mac Meal', 'Big Mac mediano', 'big-mac2'],
+    ['macLarge', 'Large Big Mac Meal', 'Big Mac grande', 'big-mac2'],
+    ['quarterMeal', 'Quarter Pounder Meal', 'Cuarto de Libra mediano', 'quarter-pounder2'],
+    ['quarterLarge', 'Large Quarter Pounder Meal', 'Cuarto de Libra grande', 'quarter-pounder2'],
+    ['doubleMeal', 'Double Quarter Pounder Meal', 'Doble Cuarto de Libra mediano', 'double-quarter-pounder2'],
+    ['doubleLarge', 'Large Double Quarter Pounder Meal', 'Doble Cuarto de Libra grande', 'double-quarter-pounder2'],
+    ['tripleMeal', 'Triple Cheeseburger Meal', 'Triple con queso mediano', 'triple-cheeseburger2'],
+    ['tripleLarge', 'Large Triple Cheeseburger Meal', 'Triple con queso grande', 'triple-cheeseburger2'],
+    ['nificaMeal', 'McNífica Meal', 'McNífica mediano', 'quarter-pounder2'],
+    ['chickenMeal', 'McChicken Meal', 'McPollo mediano', 'crispy'],
+    ['crispyMeal', 'Deluxe McCrispy Meal', 'McCrispy Chicken Deluxe mediano', 'crispy'],
+    ['n10Meal', 'McNuggets Meal · 10 pc', 'McNuggets x10 mediano', 'chicken-mcnuggets2'],
+    ['n10Large', 'Large McNuggets Meal · 10 pc', 'McNuggets x10 grande', 'chicken-mcnuggets2'],
+    ['n20Meal', 'McNuggets Meal · 20 pc', 'McNuggets x20 mediano', 'chicken-mcnuggets2'],
+    ['happy', 'Hamburger Happy Meal', 'Cajita Feliz hamburguesa', 'hamburger-happy-meal'],
+    ['happyCheese', 'Cheeseburger Happy Meal', 'Cajita Feliz hamburguesa con queso', 'cheeseburger-happy-meal'],
+    ['happy4', 'Happy Meal · 4 McNuggets', 'Cajita Feliz McNuggets x4', 'chicken-mcnuggets-happy-meal'],
+    ['happy6', 'Happy Meal · 6 McNuggets', 'Cajita Feliz McNuggets x6', 'chicken-mcnuggets-happy-meal'],
+  ],
   Burgers: [
     ['mac', 'Big Mac', 'Big Mac', 'big-mac2'],
     ['cheese', 'Cheeseburger', 'Hamburguesa con queso', 'cheeseburger2'],
@@ -268,26 +288,6 @@ const groupRows = {
   Desserts: [
     ['oreo', 'Oreo McFlurry', 'McFlurry Oreo', 'oreo-mcflurry'],
     ['mm', 'M&M’s McFlurry', 'McFlurry M&M’s', 'oreo-mcflurry'],
-  ],
-  Combos: [
-    ['macMeal', 'Big Mac Meal', 'Big Mac mediano', 'big-mac2'],
-    ['macLarge', 'Large Big Mac Meal', 'Big Mac grande', 'big-mac2'],
-    ['quarterMeal', 'Quarter Pounder Meal', 'Cuarto de Libra mediano', 'quarter-pounder2'],
-    ['quarterLarge', 'Large Quarter Pounder Meal', 'Cuarto de Libra grande', 'quarter-pounder2'],
-    ['doubleMeal', 'Double Quarter Pounder Meal', 'Doble Cuarto de Libra mediano', 'double-quarter-pounder2'],
-    ['doubleLarge', 'Large Double Quarter Pounder Meal', 'Doble Cuarto de Libra grande', 'double-quarter-pounder2'],
-    ['tripleMeal', 'Triple Cheeseburger Meal', 'Triple con queso mediano', 'triple-cheeseburger2'],
-    ['tripleLarge', 'Large Triple Cheeseburger Meal', 'Triple con queso grande', 'triple-cheeseburger2'],
-    ['nificaMeal', 'McNífica Meal', 'McNífica mediano', 'quarter-pounder2'],
-    ['chickenMeal', 'McChicken Meal', 'McPollo mediano', 'crispy'],
-    ['crispyMeal', 'Deluxe McCrispy Meal', 'McCrispy Chicken Deluxe mediano', 'crispy'],
-    ['n10Meal', 'McNuggets Meal · 10 pc', 'McNuggets x10 mediano', 'chicken-mcnuggets2'],
-    ['n10Large', 'Large McNuggets Meal · 10 pc', 'McNuggets x10 grande', 'chicken-mcnuggets2'],
-    ['n20Meal', 'McNuggets Meal · 20 pc', 'McNuggets x20 mediano', 'chicken-mcnuggets2'],
-    ['happy', 'Hamburger Happy Meal', 'Cajita Feliz hamburguesa', 'hamburger-happy-meal'],
-    ['happyCheese', 'Cheeseburger Happy Meal', 'Cajita Feliz hamburguesa con queso', 'cheeseburger-happy-meal'],
-    ['happy4', 'Happy Meal · 4 McNuggets', 'Cajita Feliz McNuggets x4', 'chicken-mcnuggets-happy-meal'],
-    ['happy6', 'Happy Meal · 6 McNuggets', 'Cajita Feliz McNuggets x6', 'chicken-mcnuggets-happy-meal'],
   ],
 };
 export const groups = Object.fromEntries(
