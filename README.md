@@ -36,4 +36,4 @@ If those variables are missing, `refresh.mjs` keeps the previous US/UK snapshot 
 
 The Philippines and Malaysia still use manually reviewed figures in `site/data.js`; refresh their sources before changing the shared observation date. Update FX units per USD and the official ARS selling quote’s timestamp separately.
 
-Product thumbnails are illustrative crops from [McDonald’s Menu UK](https://mcdonalds-menu.co.uk/), shared across sizes and similar items. Product images and trademarks belong to their respective owners. DM Sans is bundled under the [OFL](site/OFL.txt). This project is independent of McDonald’s.
+Product thumbnails are illustrative crops from [McDonald’s Menu UK](https://mcdonalds-menu.co.uk/), shared across sizes and similar items. The header photo is McDonald’s own Big Mac product image. Product images and trademarks belong to their respective owners. DM Sans is bundled under the [OFL](site/OFL.txt). This project is independent of McDonald’s.

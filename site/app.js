@@ -1,4 +1,4 @@
-import { groups, menus, observed, quote, rates, reference, referenceName } from './data.js';
+import { groups, menus, observed, quote, rates, reference } from './data.js';
 import { appdata } from './appdata.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -43,12 +43,10 @@ let tipTarget = null;
 const T = es
   ? {
       title: 'Donald Index · Precios de McDonald’s alrededor del mundo',
-      hero: '¿Cómo se comparan los precios de McDonald’s en Buenos Aires<br />con el resto del mundo?',
+      hero: '¿Cómo se comparan los precios de McDonald’s en Buenos Aires <br />con el resto del mundo?',
       about: 'Fuentes y método',
       settingsAria: 'Opciones de comparación',
       compareAria: 'Comparar con',
-      exchangeLabel: 'Tipo de cambio ARS',
-      officialRate: 'Oficial',
       menuCategories: 'Categorías del menú',
       includeOffers: 'Incluir ofertas',
       sortBy: 'Ordenar por',
@@ -73,34 +71,19 @@ const T = es
       offer: 'Oferta',
       lunch: 'Almuerzo',
       regular: 'precio regular',
-      modeRegular: 'Precios regulares',
-      modeOffers: (n) => `${n} ${n === 1 ? 'producto' : 'productos'} con ofertas`,
-      modeNone: 'Sin ofertas equivalentes',
-      thirdParty: 'guía de terceros: ',
-      dialogSnapshot: (date, arDate) =>
-        `Menú relevado: ${date}. App de Argentina relevada: ${arDate}. Las ofertas públicas se incluyen por defecto; desactivalas para comparar precios regulares. No se incluyen los cupones personalizados de la app que requieren iniciar sesión.`,
-      pickup: (place) => `para retirar en ${place}`,
-      sizeUpgrade: 'Las bebidas y comidas grandes incluyen el aumento de tamaño indicado.',
-      publicEndpoint: 'Endpoint público del menú',
-      offerLink: 'Oferta',
       regularPrice: 'Precio regular',
-      fxHeading: 'Tipos de cambio por dólar estadounidense',
-      fx: (arsLine, otherLine) =>
-        `${arsLine} · cotización vendedora oficial de DolarAPI (${dateText(rates.Official.date)}). ${otherLine}`,
-      differenceHeading: 'Cómo leer la diferencia',
-      differenceText: (name) =>
-        `Dividimos los precios locales por su tipo de cambio y comparamos los importes en USD sin redondear. Un porcentaje negativo significa que ${name} es más barato que Argentina. No agregamos impuestos ni costos de envío.`,
-      matchingText:
-        'Emparejamos productos por nombre, cantidad de piezas y tamaño local. Las comidas regulares se comparan con los combos medianos argentinos. Las porciones, guarniciones y recetas pueden variar. Solo aparecen los productos emparejados. Estos precios no representan promedios nacionales.',
+      weekdays: 'Solo almuerzo de días hábiles.',
+      daily: (hours, end) => `Todos los días, ${hours}, hasta el ${end}.`,
+      method: (rate) =>
+        `Precios convertidos a dólares al tipo de cambio oficial (1 USD = ${rate} ARS). Los tamaños y las recetas varían según el país.`,
+      offersNote: 'Las ofertas son las públicas de cada menú, no los cupones personales de la app.',
     }
   : {
       title: 'Donald Index · McDonald’s prices around the world',
-      hero: 'How do McDonald’s prices in Buenos Aires compare<br />with the rest of the world?',
+      hero: 'How do McDonald’s prices in Buenos Aires compare <br />with the rest of the world?',
       about: 'Sources & method',
       settingsAria: 'Comparison settings',
       compareAria: 'Compare against',
-      exchangeLabel: 'ARS exchange rate',
-      officialRate: 'Official',
       menuCategories: 'Menu categories',
       includeOffers: 'Include offers',
       sortBy: 'Sort by',
@@ -125,25 +108,12 @@ const T = es
       offer: 'Offer',
       lunch: 'Lunch',
       regular: 'regular',
-      modeRegular: 'Regular prices',
-      modeOffers: (n) => `${n} ${n === 1 ? 'item' : 'items'} with offers`,
-      modeNone: 'No matching offers',
-      thirdParty: 'third-party guide: ',
-      dialogSnapshot: (date, arDate) =>
-        `Menu snapshot: ${date}. Argentina app snapshot: ${arDate}. Public offers are included by default; switch them off to compare regular prices. Personalized in-app coupons require signing in and are not included.`,
-      pickup: (place) => `pickup at ${place}`,
-      sizeUpgrade: 'Large drinks and meals include the listed size upgrade.',
-      publicEndpoint: 'Public menu endpoint',
-      offerLink: 'Offer',
       regularPrice: 'Regular price',
-      fxHeading: 'Exchange rates per US dollar',
-      fx: (arsLine, otherLine) =>
-        `${arsLine} · Official selling rate from DolarAPI (${dateText(rates.Official.date)}). ${otherLine}`,
-      differenceHeading: 'Reading the difference',
-      differenceText: (name) =>
-        `We divide local prices by their exchange rates, then compare unrounded USD amounts. A negative percentage means ${name} is cheaper than Argentina. We add no taxes or delivery fees.`,
-      matchingText:
-        'We match products by name, piece count and local size tier. Regular meals compare with Argentine medium combos. Portions, sides and recipes can vary. Only matched items appear. These listings don’t represent national averages.',
+      weekdays: 'Weekday lunch only.',
+      daily: (hours, end) => `Daily ${hours}, until ${end}.`,
+      method: (rate) =>
+        `Prices are converted to dollars at the official rate (1 USD = ${rate} ARS). Sizes and recipes vary by country.`,
+      offersNote: 'Offers are the public ones on each menu, not personal app coupons.',
     };
 
 const sourceEs = {
@@ -154,6 +124,7 @@ const sourceEs = {
 };
 const sourceLabel = (source) => (es ? sourceEs[source] || source : source);
 const menuName = (menu) => (es ? menu.nameEs || menu.name : menu.name);
+const noteFor = (menu) => (es ? menu.noteEs : menu.note);
 
 function setupStatic() {
   document.title = T.title;
@@ -161,7 +132,6 @@ function setupStatic() {
   $('#about-label').textContent = T.about;
   $('#settings').ariaLabel = T.settingsAria;
   country.ariaLabel = T.compareAria;
-  $('#exchange-label').textContent = T.exchangeLabel;
   $('nav').ariaLabel = T.menuCategories;
   $('#offer-label').textContent = T.includeOffers;
   const sortSelect = $('#sort select');
@@ -254,7 +224,6 @@ function render() {
   const ars = rates.Official.sell;
   const date = menu.date || observed;
   $('#flag').textContent = menu.flag;
-  $('#quote').textContent = `${T.officialRate} · 1 USD = ${number(ars)} ARS`;
   $('#other').innerHTML = `${menu.flag} <span>${esc(menuName(menu))}</span><b>${esc(country.value)}</b>`;
   const matched = items.filter(([id]) => id in menu.prices);
   const visible = matched.filter(
@@ -270,18 +239,7 @@ function render() {
   if (order === 1) rows.sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference));
   if (order === 2) rows.sort((a, b) => a.there - b.there);
   if (order === 3) rows.sort((a, b) => b.there - a.there);
-  const count = rows.filter(({ ar, foreign }) => ar.offer || foreign.offer).length;
-  const mode = !$('#discounts').checked
-    ? T.modeRegular
-    : count
-      ? T.modeOffers(count)
-      : T.modeNone;
-  const source = sourceLabel(menu.source);
-  const prefix = menu.official ? '' : T.thirdParty;
-  const note = es ? menu.noteEs || menu.note : menu.note;
-  $('#context').textContent = es
-    ? `${mode} · USD · ${referenceName} para retirar vs ${prefix}${source} · Menú relevado el ${dateText(date)}. ${note}`
-    : `${mode} · USD · ${referenceName} pickup vs ${prefix}${source} · Menu snapshot ${date}. ${note}`;
+  $('#context').textContent = noteFor(menu);
   $('tbody').innerHTML = rows
     .map(({ id, name, local, ar, foreign, image, here, there, difference }) => {
       const delta = Math.round(difference * 10) / 10;
@@ -302,8 +260,8 @@ function render() {
     })
     .join('');
   $('#status').textContent = es
-    ? `${rows.length} de ${matched.length} coincidencias · ${mode} · USD · ${dateText(date)}`
-    : `${rows.length} of ${matched.length} matches · ${mode} · USD · ${date}`;
+    ? `Precios relevados el ${dateText(date)}`
+    : `Prices checked ${date}`;
 }
 
 function setMenu() {
@@ -323,38 +281,31 @@ function setMenu() {
 
 function offerInfo({ offer, regular }, currency) {
   if (!offer) return '';
-  return `<p>${link(offer.url, T.offerLink)} · ${esc(dateText(offer.date || observed))} · ${esc(offer.terms)} · ${T.regularPrice}: ${esc(currency)} ${number(regular)}</p>`;
+  const [, end, hours] = offer.terms.match(/ to (\S+), daily (\S+)/) || [];
+  const when = hours
+    ? T.daily(hours, dateText(end))
+    : offer.terms.includes('weekday lunch')
+      ? T.weekdays
+      : '';
+  return `<p>${link(offer.url, offer.name)}<br>${T.regularPrice}: ${esc(currency)} ${number(regular)}. ${esc(when)}</p>`;
 }
 
 function sources(item) {
   const menu = menus[country.value];
-  const fx = rates.Official;
   const [id, name, local, price] = item || [];
   const { ar, foreign } = item ? pricesFor(id, price) : {};
-  const date = menu.date || observed;
-  const url = menu.url + (menu.paths?.[id] || '');
-  const arMeta = appdata.AR;
-  const arRestaurant = `${arMeta.restaurant.name}, ${arMeta.restaurant.address}`;
-  const displayName = item ? (es ? local : name) : T.sourcesMethod;
-  const otherLine =
-    menu.currency === 'USD'
-      ? ''
-      : es
-        ? `${number(menu.perDollar)} ${menu.currency} de ExchangeRate-API (${dateText(observed)}).`
-        : `${number(menu.perDollar)} ${menu.currency} from ExchangeRate-API (${observed}).`;
-  $('article').innerHTML = `<h2 id="heading">${esc(displayName)}</h2>
-    <p>${esc(T.dialogSnapshot(dateText(date), dateText(arMeta.date)))}</p>
-    <h3>🇦🇷 Argentina ${item ? `· ARS ${number(ar.price)}` : ''}</h3>
+  const amount = (quote, currency) => (item ? `<b>${esc(currency)} ${number(quote.price)}</b>` : '');
+  const source = (url, label, date) => `<p>${link(url, sourceLabel(label))} · ${esc(dateText(date))}</p>`;
+  $('article').innerHTML = `<h2 id="heading">${esc(item ? (es ? local : name) : T.sourcesMethod)}</h2>
+    <h3>🇦🇷 Argentina ${amount(ar, 'ARS')}</h3>
+    <p>Obelisco, Av. Corrientes 992.</p>
     ${item ? offerInfo(ar, 'ARS') : ''}
-    <p>${esc(local ? `${local}. ` : '')}${link(reference, sourceLabel(arMeta.source))} ${esc(T.pickup(arRestaurant))}. ${esc(T.sizeUpgrade)} ${link(arMeta.apiUrl, T.publicEndpoint)}.</p>
-    <h3>${menu.flag} ${esc(menuName(menu))} ${item ? `· ${esc(menu.currency)} ${number(foreign.price)}` : ''}</h3>
+    ${source(reference, appdata.AR.source, appdata.AR.date)}
+    <h3>${menu.flag} ${esc(menuName(menu))} ${amount(foreign, menu.currency)}</h3>
+    <p>${esc(noteFor(menu))}</p>
     ${item ? offerInfo(foreign, menu.currency) : ''}
-    <p>${link(url, sourceLabel(menu.source))} · ${esc(dateText(date))}. ${esc(es ? menu.noteEs || menu.note : menu.note)}${menu.apiUrl ? ` ${link(menu.apiUrl, T.publicEndpoint)}.` : ''}</p>
-    <h3>${esc(T.fxHeading)}</h3>
-    <p>${esc(T.fx(`${number(fx.sell)} ARS`, otherLine))}</p>
-    <h3>${esc(T.differenceHeading)}</h3>
-    <p>${esc(T.differenceText(menuName(menu)))}</p>
-    <p>${esc(T.matchingText)}</p>`;
+    ${source(menu.url + (menu.paths?.[id] || ''), menu.source, menu.date || observed)}
+    ${item ? '' : `<hr><p>${esc(T.method(number(rates.Official.sell)))}</p><p>${esc(T.offersNote)}</p>`}`;
   $('dialog').showModal();
   $('dialog').scrollTop = 0;
 }

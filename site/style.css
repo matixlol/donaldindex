@@ -62,6 +62,13 @@ h1 {
   margin: 13px 0 0;
   letter-spacing: -0.025em;
 }
+.hero img {
+  position: absolute;
+  right: 15%;
+  bottom: 14px;
+  width: auto;
+  height: 200px;
+}
 #about {
   position: absolute;
   right: 0;
@@ -75,7 +82,6 @@ h1 {
 }
 section,
 .base,
-.exchange,
 .toolbar,
 nav,
 footer {
@@ -147,8 +153,9 @@ select {
 select:hover {
   border-color: #211e19;
 }
+.base,
 .country {
-  width: 32%;
+  width: 45%;
 }
 #flag {
   position: absolute;
@@ -157,14 +164,6 @@ select:hover {
 }
 #country {
   padding: 13px 36px 13px 65px;
-}
-.exchange {
-  border-left: 1px solid #e4e1da;
-  padding-left: 4%;
-  gap: 22px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 .toolbar,
 footer {
@@ -450,6 +449,14 @@ h3 {
   font-size: 17px;
   margin: 20px 0 0;
 }
+h3 b {
+  float: right;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #e6e3db;
+  margin: 20px 0 14px;
+}
 article p {
   font-size: 15px;
   line-height: 1.45;
@@ -466,13 +473,12 @@ a {
     gap: 10px;
     font-size: 17px;
   }
-  .exchange {
-    padding-left: 2%;
-    gap: 10px;
-    font-size: 14px;
-  }
   .hero p {
     font-size: 16px;
+  }
+  .hero img {
+    right: 0;
+    height: 155px;
   }
   .flag {
     font-size: 26px;
@@ -500,23 +506,11 @@ a {
   .hero br {
     display: none;
   }
-  section {
-    flex-wrap: wrap;
+  .hero p {
+    max-width: 66%;
   }
-  .country,
-  .base {
-    width: 45%;
-  }
-  .exchange {
-    width: 100%;
-    border: 0;
-    border-top: 1px solid #eee;
-    padding: 12px 0 0;
-    justify-content: space-between;
-  }
-  .exchange small {
-    display: inline;
-    margin-left: 12px;
+  .hero img {
+    height: 130px;
   }
   tbody {
     font-size: 15px;
@@ -568,6 +562,9 @@ a {
     font-size: 14px;
     margin-top: 9px;
   }
+  .hero img {
+    height: 104px;
+  }
   #about {
     top: 12px;
     right: 6px;
@@ -603,13 +600,6 @@ a {
     right: 9px;
     width: 5px;
     height: 5px;
-  }
-  .exchange {
-    font-size: 13px;
-  }
-  .exchange small {
-    display: block;
-    margin: 1px 0 0;
   }
   .toolbar {
     margin: 16px 0 12px;

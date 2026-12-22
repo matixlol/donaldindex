@@ -3,7 +3,6 @@ import { appdata } from './appdata.js';
 // Dates of access, not claims about when a restaurant last changed its prices.
 export const observed = '21 Dec 2026';
 export const reference = appdata.AR.sourceUrl;
-export const referenceName = `${appdata.AR.restaurant.name} · ${appdata.AR.restaurant.address}`;
 const usDeals = 'https://www.mcdonalds.com/us/en-us/deals.html';
 export const catalog = {
   US: [
@@ -80,8 +79,8 @@ export const menus = {
     checked: appdata.US.checked,
     date: appdata.US.date,
     restaurant: appdata.US.restaurant,
-    note: 'Times Square, 1528 Broadway, New York. Public app pickup prices, listed before tax (the app quotes net prices).',
-    noteEs: 'Times Square, 1528 Broadway, Nueva York. Precios públicos de la app para retirar, antes de impuestos (la app cotiza en neto).',
+    note: 'Times Square, New York. Prices before tax.',
+    noteEs: 'Times Square, Nueva York. Precios sin impuestos.',
     prices: appdata.US.prices,
   },
   BR: {
@@ -97,8 +96,8 @@ export const menus = {
     checked: appdata.BR.checked,
     date: appdata.BR.date,
     restaurant: appdata.BR.restaurant,
-    note: 'Av. Paulista 810, São Paulo. Public app pickup prices. McOfertas are meals; extras cost more.',
-    noteEs: 'Av. Paulista 810, San Pablo. Precios públicos de la app para retirar. McOfertas son combos; los extras cuestan más.',
+    note: 'Av. Paulista, São Paulo.',
+    noteEs: 'Av. Paulista, San Pablo.',
     prices: appdata.BR.prices,
   },
   JP: {
@@ -112,8 +111,8 @@ export const menus = {
     official: true,
     checked: appdata.JP.checked,
     date: appdata.JP.date,
-    note: 'Official menu starting prices. Sizes show S/M/L starting prices. Weekday lunch sets are listed as offers.',
-    noteEs: 'Precios iniciales del menú oficial. Los tamaños muestran precios iniciales S/M/L. Los combos de almuerzo de días hábiles se listan como ofertas.',
+    note: 'National menu. Some restaurants charge more.',
+    noteEs: 'Menú nacional. Algunos locales cobran más.',
     prices: appdata.JP.prices,
     paths: {
       mac: 'burger/',
@@ -139,8 +138,8 @@ export const menus = {
     perDollar: 4.185931,
     source: 'MCD Menu Malaysia',
     url: 'https://mcdonaldsmenu.my/',
-    note: 'Independent Malaysian price guide. Fries and drinks without a named size are excluded.',
-    noteEs: 'Guía independiente de precios de Malasia. No se incluyen papas ni bebidas sin tamaño especificado.',
+    note: 'Prices from an unofficial guide.',
+    noteEs: 'Precios de una guía no oficial.',
     prices: {
       mac: 15.85,
       cheese: 11.85,
@@ -164,8 +163,8 @@ export const menus = {
     checked: appdata.MX.checked,
     date: appdata.MX.date,
     restaurant: appdata.MX.restaurant,
-    note: 'Polanco, Mexico City. Public app pickup prices. McTríos are combos.',
-    noteEs: 'Polanco, Ciudad de México. Precios públicos de la app para retirar. McTríos son combos.',
+    note: 'Polanco, Mexico City.',
+    noteEs: 'Polanco, Ciudad de México.',
     prices: appdata.MX.prices,
   },
   PH: {
@@ -177,8 +176,8 @@ export const menus = {
     source: 'McDonald’s Philippines',
     official: true,
     url: 'https://www.mcdelivery.com.ph/menu/',
-    note: 'Pickup at Blue Bay Walk, Pasay. Select this store, then Solo, Medium or Large on the product page.',
-    noteEs: 'Retiro en Blue Bay Walk, Pasay. Elegí esta tienda y luego Solo, Mediano o Grande en la página del producto.',
+    note: 'Blue Bay Walk, Pasay.',
+    noteEs: 'Blue Bay Walk, Pasay.',
     prices: {
       mac: 204,
       cheese: 103,
@@ -230,8 +229,8 @@ export const menus = {
     checked: appdata.GB.checked,
     date: appdata.GB.date,
     restaurant: appdata.GB.restaurant,
-    note: 'Leicester Square, 48 Leicester Square, London. Public app pickup prices, VAT included.',
-    noteEs: 'Leicester Square, 48 Leicester Square, Londres. Precios públicos de la app para retirar, con IVA incluido.',
+    note: 'Leicester Square, London.',
+    noteEs: 'Leicester Square, Londres.',
     prices: appdata.GB.prices,
   },
 };
