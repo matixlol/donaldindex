@@ -96,6 +96,7 @@ const T = es
 
 const sourceEs = {
   'McDonald’s App': 'App de McDonald’s',
+  'McDonald’s App, via Drive Thru Index': 'App de McDonald’s, vía Drive Thru Index',
   'McDonald’s Japan official menu': 'Menú oficial de McDonald’s Japón',
   'McDonald’s Philippines': 'McDonald’s Filipinas',
   'MCD Menu Malaysia': 'Guía MCD Menu Malaysia',

@@ -79,8 +79,8 @@ export const menus = {
     checked: appdata.US.checked,
     date: appdata.US.date,
     restaurant: appdata.US.restaurant,
-    note: 'Times Square, New York. Prices before tax.',
-    noteEs: 'Times Square, Nueva York. Precios sin impuestos.',
+    note: 'Downtown Chicago. Prices before tax.',
+    noteEs: 'Centro de Chicago. Precios sin impuestos.',
     prices: appdata.US.prices,
   },
   BR: {

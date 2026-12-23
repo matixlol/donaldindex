@@ -63,19 +63,22 @@ test('native app snapshots cover Argentina, Brazil and Mexico with sources and d
 
 test('GMA app snapshots cover the United States and United Kingdom', () => {
   for (const [code, host, currency, pricing, restaurant, address] of [
-    ['US', 'us-prod.api.mcd.com', 'USD', 'NET', 'Times Square', /1528 Broadway/],
+    ['US', 'us-prod.api.mcd.com', 'USD', 'NET', 'Downtown Chicago', /111 W Jackson/],
     ['GB', 'eu-prod.api.mcd.com', 'GBP', 'GROSS', 'Leicester Square', /48 Leicester Square/],
   ]) {
     const app = appdata[code];
     assert.ok(Date.parse(app.checked), code);
     assert.equal(app.currency, currency);
     assert.equal(app.pricing, pricing);
-    assert.equal(app.source, 'McDonald’s App');
+    assert.match(app.source, /^McDonald’s App/);
     assert.equal(app.restaurant.name, restaurant);
     assert.match(app.restaurant.address, address);
-    assert.match(new URL(app.sourceUrl).hostname, /^www\.mcdonalds\./);
-    assert.equal(new URL(app.apiUrl).hostname, host);
-    assert.match(app.apiUrl, /\/restaurants\/\d+\/menus$/);
+    assert.match(new URL(app.sourceUrl).hostname, /^(www\.mcdonalds\.|drivethruindex\.com$)/);
+    // The US snapshot has no API URL while it comes from Drive Thru Index.
+    if (app.apiUrl) {
+      assert.equal(new URL(app.apiUrl).hostname, host);
+      assert.match(app.apiUrl, /\/restaurants\/\d+\/menus$/);
+    }
     assert.ok(Object.keys(app.prices).length >= 20, code);
     for (const [id, price] of Object.entries(app.prices)) {
       assert.ok(Number.isFinite(price) && price > 0, `${code}: ${id}`);
