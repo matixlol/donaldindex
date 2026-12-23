@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { appdata } from './site/appdata.js';
 import { groups, menus, observed, offers, quote, reference, rates } from './site/data.js';
+import { checked, perDollar, shops } from './site/franui.js';
+import { cheapest, parseProducts } from './refresh-franui.mjs';
 import {
   CACHE_MS,
   buildOffers,
@@ -227,4 +229,47 @@ test('refresh helpers validate prices and preserve offer conditions', () => {
   assert.throws(() => resolveGmaPrices(gma, { missing: '999' }), /Missing GMA product/);
   assert.throws(() => resolveGmaPrices({}, { thing: '1' }), /GMA_PICKUP channel not found/);
   assert.equal(Object.keys(markets).join(','), 'AR,BR,MX,JP,US,GB');
+});
+
+test('each Franuí price has a store, a product, a source and an exchange rate', () => {
+  assert.ok(shops.AR);
+  for (const [code, shop] of Object.entries(shops)) {
+    assert.ok(shop.name && shop.flag && shop.store && shop.product && shop.price > 0, code);
+    assert.ok(perDollar[shop.currency] > 0, `${code}: ${shop.currency}`);
+    assert.equal(new URL(shop.url).protocol, 'https:', code);
+    assert.equal(Boolean(shop.note), Boolean(shop.noteEs), code);
+    if (shop.regular) assert.ok(shop.regular > shop.price, code);
+    assert.ok(Date.parse(shop.date) <= Date.parse(checked), code);
+  }
+});
+
+test('the Franuí scraper takes the cheapest single tub in stock', () => {
+  const tub = { product: 'Franuí Pink 150 g', price: 5, inStock: true, url: 'https://a.test/' };
+  const best = (...others) => cheapest([tub, ...others], 1);
+  assert.equal(best({ ...tub, price: 4 }).price, 4);
+  assert.equal(best({ ...tub, price: 4, inStock: false }).price, 5);
+  assert.equal(best({ ...tub, price: 4, product: 'Conejo Franui 40 g' }).price, 5);
+  assert.equal(best({ ...tub, price: 4, product: 'Frambuesas 150 g' }).price, 5);
+  assert.equal(best({ ...tub, price: 0 }).price, 5);
+  assert.equal(cheapest([{ ...tub, price: 44.99 }], 1), undefined);
+  assert.equal(cheapest([{ ...tub, regular: 6 }], 1).regular, 6);
+  assert.equal(cheapest([{ ...tub, regular: 5 }], 1).regular, undefined);
+  assert.equal(cheapest([{ ...tub, regular: 400 }], 1).regular, undefined);
+});
+
+test('store pages with structured data give a price, availability and link', () => {
+  const page = (offers) =>
+    `<script type="application/ld+json">{broken</script><script type="application/ld+json">${JSON.stringify(
+      { '@graph': [{ '@type': 'Product', name: 'Franui Witte &amp; Melk 150 g', offers }] },
+    )}</script>`;
+  const read = (offers) => parseProducts(page(offers), 'https://store.test/franui')[0];
+  assert.deepEqual(read({ '@type': 'AggregateOffer', lowPrice: 4.99, highPrice: 5.99 }), {
+    product: 'Franui Witte & Melk 150 g',
+    price: 4.99,
+    inStock: true,
+    url: 'https://store.test/franui',
+  });
+  const soldOut = read({ price: '5.25', availability: 'http://schema.org/OutOfStock', url: {} });
+  assert.equal(soldOut.price, 5.25);
+  assert.equal(soldOut.inStock, false);
 });

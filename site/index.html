@@ -7,6 +7,10 @@
   <link rel="icon" href="images/big-mac2.webp" />
   <script type="module" src="app.js"></script>
   <header>
+    <div class="wrap" id="tabs">
+      <a href="#donald">Donald Index</a>
+      <a href="#franui">Franuí Index</a>
+    </div>
     <div class="wrap hero">
       <div>
         <h1>Donald Index</h1>
@@ -32,59 +36,77 @@
     </div>
   </header>
   <main class="wrap">
-    <section id="settings" aria-label="Comparison settings">
-      <div class="base">
-        <span class="flag">🇦🇷</span>
-        <div>Argentina<small>Obelisco · Av. Corrientes 992</small></div>
-      </div>
-      <i>vs</i>
-      <label class="country"
-        ><span id="flag" class="flag"></span
-        ><select aria-label="Compare against" id="country"></select
-      ></label>
-    </section>
-    <div class="toolbar">
-      <nav aria-label="Menu categories"></nav>
-      <div class="toolbar-actions">
-        <label id="offer-toggle"
-          ><input id="discounts" type="checkbox" role="switch" checked /><span id="offer-label"
-            >Include offers</span
-          ></label
-        >
-        <label id="sort"
-          ><svg
-            width="17"
-            height="17"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+    <div id="donald">
+      <section id="settings" aria-label="Comparison settings">
+        <div class="base">
+          <span class="flag">🇦🇷</span>
+          <div>Argentina<small>Obelisco · Av. Corrientes 992</small></div>
+        </div>
+        <i>vs</i>
+        <label class="country"
+          ><span id="flag" class="flag"></span
+          ><select aria-label="Compare against" id="country"></select
+        ></label>
+      </section>
+      <div class="toolbar">
+        <nav aria-label="Menu categories"></nav>
+        <div class="toolbar-actions">
+          <label id="offer-toggle"
+            ><input id="discounts" type="checkbox" role="switch" checked /><span id="offer-label"
+              >Include offers</span
+            ></label
           >
-            <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
-          ><select aria-label="Sort by">
-            <option>Menu order</option>
-            <option>Biggest gap</option>
-            <option>Lowest price</option>
-            <option>Highest price</option>
-          </select></label
-        >
+          <label id="sort"
+            ><svg
+              width="17"
+              height="17"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
+            ><select aria-label="Sort by">
+              <option>Menu order</option>
+              <option>Biggest gap</option>
+              <option>Lowest price</option>
+              <option>Highest price</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <p id="context"></p>
+      <div class="board">
+        <table>
+          <thead>
+            <tr>
+              <th id="item-heading">Menu item</th>
+              <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
+              <th id="other"></th>
+              <th id="diff-heading">vs Argentina</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </div>
-    <p id="context"></p>
-    <div class="board">
-      <table>
-        <thead>
-          <tr>
-            <th id="item-heading">Menu item</th>
-            <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
-            <th id="other"></th>
-            <th id="diff-heading">vs Argentina</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+    <div id="franui" hidden>
+      <section id="franui-summary"></section>
+      <p id="franui-context"></p>
+      <div class="board">
+        <table>
+          <thead>
+            <tr>
+              <th id="franui-country"></th>
+              <th id="franui-price"></th>
+              <th id="franui-diff"></th>
+            </tr>
+          </thead>
+          <tbody id="franui-rows"></tbody>
+        </table>
+      </div>
     </div>
     <footer>
       <span id="status" aria-live="polite"></span

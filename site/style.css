@@ -43,11 +43,41 @@ header {
   background: #ffca28;
   padding-bottom: 52px;
 }
+[data-view='franui'] header {
+  background: #a51d43;
+  color: white;
+}
+[hidden] {
+  display: none !important;
+}
+#tabs {
+  display: flex;
+  gap: 22px;
+  padding-top: 18px;
+  position: relative;
+  z-index: 1;
+}
+#tabs a {
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
+  text-decoration: none;
+}
+#tabs a:hover {
+  border-color: #0003;
+}
+#tabs a[aria-current] {
+  border-color: currentColor;
+}
+#tabs a:focus-visible {
+  outline: 3px solid #1266c5;
+  outline-offset: 2px;
+}
 .hero {
   display: flex;
   align-items: center;
   position: relative;
-  height: 232px;
+  height: 212px;
 }
 h1 {
   font-size: clamp(48px, 6.6vw, 84px);
@@ -348,6 +378,20 @@ tr > *:last-child {
   text-align: right;
   padding-right: 54px;
   position: relative;
+}
+#franui-context {
+  margin: 26px 0 16px;
+  font-size: 14px;
+  color: #66625a;
+}
+#franui tbody button {
+  min-height: 70px;
+}
+#franui tbody .flag {
+  flex: none;
+}
+.baseline {
+  background: #fdeef2;
 }
 thead {
   background: #f2f1eb;

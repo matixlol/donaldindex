@@ -18,6 +18,16 @@ These are retrieved snapshots, not a same-day survey. Taxes, portion sizes and r
 
 The Argentine exchange rate is the [DolarAPI](https://dolarapi.com/v1/dolares) `oficial` venta rate. Only the official rate is used. For other currencies the source is [ExchangeRate-API](https://open.er-api.com/v6/latest/USD). All prices use snapshot FX, even for older menus. The difference is the foreign USD price divided by the Argentine USD price, minus one, expressed as a percentage before rounding.
 
+## Franuí Index
+
+The second tab (`#franui`) compares the cheapest 150 g tub of Franuí at big supermarket chains in Argentina with 22 other countries. Run `node refresh-franui.mjs` to refresh it. The script reads each chain’s own website or store API, takes the cheapest tub in stock, fetches exchange rates and rewrites `site/franui.js`. It needs no credentials or browser.
+
+Only big chains and national online supermarkets count. Small grocers, wholesalers, multi-buy deals, and card or membership prices do not. Any flavor counts, and so do single-tub offers. Tubs that a store lists as sold out are skipped; Jumbo in the Netherlands does not publish stock. Prices outside US$2–20 are treated as listing errors.
+
+Carrefour in France and Spain and Lulu in the United Arab Emirates block scripts. Their prices are the `manual` entries in `refresh-franui.mjs`: check them in a browser, then update `price` and `date`. If every store in another country fails, the script keeps that country’s previous price and date and exits non-zero. Add a chain by extending the `countries` table.
+
+Dollar figures use DolarAPI’s official selling rate for the Argentine peso and ExchangeRate-API for the rest.
+
 ## Refreshing the menus
 
 Run `node refresh.mjs` from the repository root. It needs Node 22.12+ and network access; it does not need a browser or app installation. Argentina, Brazil and Mexico each use two GET requests: resolve the restaurant code, then read its pickup menu and public offers. Japan reads four official category pages and three product-size pages. The US and UK each request a GMA bearer token with the app client credentials and then one pickup-menu GET. Requests run sequentially with a three-second gap. A market is refreshed only when its snapshot is older than **48 hours**; visitors never trigger upstream requests.
@@ -36,4 +46,4 @@ If those variables are missing, `refresh.mjs` keeps the previous US/UK snapshot 
 
 The Philippines and Malaysia still use manually reviewed figures in `site/data.js`; refresh their sources before changing the shared observation date. Update FX units per USD and the official ARS selling quote’s timestamp separately.
 
-Product thumbnails are illustrative crops from [McDonald’s Menu UK](https://mcdonalds-menu.co.uk/), shared across sizes and similar items. The header photo is McDonald’s own Big Mac product image. Product images and trademarks belong to their respective owners. DM Sans is bundled under the [OFL](site/OFL.txt). This project is independent of McDonald’s.
+Product thumbnails are illustrative crops from [McDonald’s Menu UK](https://mcdonalds-menu.co.uk/), shared across sizes and similar items. The header photos are McDonald’s own Big Mac product image and [Franuí](https://www.franui.store/en/flavors)’s own tub image. Product images and trademarks belong to their respective owners. DM Sans is bundled under the [OFL](site/OFL.txt). This project is independent of McDonald’s.

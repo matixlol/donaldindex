@@ -1,5 +1,6 @@
 import { groups, menus, observed, quote, rates, reference } from './data.js';
 import { appdata } from './appdata.js';
+import { checked, perDollar, shops } from './franui.js';
 
 const $ = (selector) => document.querySelector(selector);
 const country = $('#country');
@@ -81,6 +82,22 @@ const T = es
       method: (rate) =>
         `Precios convertidos a dólares al tipo de cambio oficial (1 USD = ${rate} ARS). Los tamaños y las recetas varían según el país.`,
       offersNote: 'Las ofertas son las públicas de cada menú, no los cupones personales de la app.',
+      franui: {
+        title: 'Índice Franuí · Precios de Franuí alrededor del mundo',
+        heading: 'Índice Franuí',
+        hero: '¿Dónde sale más barato un pote de Franuí: <br />en Argentina o en el resto del mundo?',
+        disclaimer: 'Proyecto independiente. Sin afiliación con Franuí.',
+        country: 'País',
+        price: 'Pote de 150 g',
+        baseline: 'Base',
+        cheapest: (count) => `El más barato de ${count} países`,
+        context:
+          'El precio más bajo que encontramos en grandes cadenas de supermercados de cada país, con las ofertas por unidad incluidas.',
+        method: (rate) =>
+          `Precios convertidos a dólares con las cotizaciones del ${dateText(checked)} (1 USD = ${rate} ARS, tipo de cambio oficial).`,
+        rules:
+          'Tomamos el precio de un solo pote, en stock, de los sitios de grandes cadenas y supermercados online. No contamos almacenes chicos, mayoristas, promociones por cantidad ni descuentos con tarjeta o membresía.',
+      },
     }
   : {
       title: 'Donald Index · McDonald’s prices around the world',
@@ -118,6 +135,22 @@ const T = es
       method: (rate) =>
         `Prices are converted to dollars at the official rate (1 USD = ${rate} ARS). Sizes and recipes vary by country.`,
       offersNote: 'Offers are the public ones on each menu, not personal app coupons.',
+      franui: {
+        title: 'Franuí Index · Franuí prices around the world',
+        heading: 'Franuí Index',
+        hero: 'Is a tub of Franuí cheaper in Argentina <br />or in the rest of the world?',
+        disclaimer: 'Independent project. Not affiliated with Franuí.',
+        country: 'Country',
+        price: '150 g tub',
+        baseline: 'Baseline',
+        cheapest: (count) => `Cheapest of ${count} countries`,
+        context:
+          'The lowest price we found at big supermarket chains in each country, including single-tub offers.',
+        method: (rate) =>
+          `Prices are converted to dollars at ${checked} rates (1 USD = ${rate} ARS, the official rate).`,
+        rules:
+          'We take the price of one tub in stock from the websites of big chains and online supermarkets. Small grocers, wholesalers, multi-buy deals and card or membership discounts don’t count.',
+      },
     };
 
 const sourceEs = {
@@ -131,8 +164,6 @@ const menuName = (menu) => (es ? menu.nameEs || menu.name : menu.name);
 const noteFor = (menu) => (es ? menu.noteEs : menu.note);
 
 function setupStatic() {
-  document.title = T.title;
-  $('#hero-subtitle').innerHTML = T.hero;
   $('#about-label').textContent = T.about;
   $('#settings').ariaLabel = T.settingsAria;
   country.ariaLabel = T.compareAria;
@@ -143,7 +174,11 @@ function setupStatic() {
   sortSelect.innerHTML = T.sortOptions.map((label) => `<option>${esc(label)}</option>`).join('');
   $('#item-heading').textContent = T.itemHeading;
   $('#diff-heading').textContent = T.diffHeading;
-  $('#disclaimer').textContent = T.disclaimer;
+  $('#tabs [href="#franui"]').textContent = T.franui.heading;
+  $('#franui-country').textContent = T.franui.country;
+  $('#franui-price').textContent = T.franui.price;
+  $('#franui-diff').textContent = T.diffHeading;
+  $('#franui-context').textContent = T.franui.context;
   $('dialog button').ariaLabel = T.close;
 }
 
@@ -208,6 +243,15 @@ function pricesFor(id, price) {
   };
 }
 
+const offerBadge = (tip, label) =>
+  `<mark class="offer-badge" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${label}</mark>`;
+
+function change(difference) {
+  const delta = Math.round(difference * 10) / 10;
+  const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
+  return `<strong class="${delta < 0 ? 'less' : delta > 0 ? 'more' : ''}">${sign}${number(Math.abs(delta))}%</strong>`;
+}
+
 function cell(quote, usd, currency) {
   let badge = '';
   if (quote.offer) {
@@ -217,7 +261,7 @@ function cell(quote, usd, currency) {
         ? `${quote.offer.terms.slice(0, 299).trimEnd()}…`
         : quote.offer.terms;
     const tip = `${quote.offer.name} · ${currency} ${number(quote.offer.price)} (${T.regular} ${number(quote.regular)}) · ${terms} · ${dateText(quote.offer.date || observed)}`;
-    badge = `<mark class="offer-badge" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${label}</mark>`;
+    badge = offerBadge(tip, label);
   }
   return `<td>${dollars(usd)} ${badge}<small>${esc(currency)} ${currency === 'USD' ? '' : number(quote.price)}</small></td>`;
 }
@@ -246,8 +290,6 @@ function render() {
   $('#context').textContent = noteFor(menu);
   $('tbody').innerHTML = rows
     .map(({ id, name, local, ar, foreign, image, here, there, difference }) => {
-      const delta = Math.round(difference * 10) / 10;
-      const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
       const displayName = es ? local : name;
       const sub = es
         ? local === name
@@ -260,9 +302,13 @@ function render() {
       <img alt="" src="images/${esc(image)}.webp"><span>${esc(displayName)}<small>${esc(sub)}</small></span></button></th>
       ${cell(ar, here, 'ARS')}
       ${cell(foreign, there, menu.currency)}
-      <td><strong class="${delta < 0 ? 'less' : delta > 0 ? 'more' : ''}">${sign}${number(Math.abs(delta))}%</strong><em>›</em></td></tr>`;
+      <td>${change(difference)}<em>›</em></td></tr>`;
     })
     .join('');
+  showStatus(date);
+}
+
+function showStatus(date) {
   $('#status').textContent = es
     ? `Precios relevados el ${dateText(date)}`
     : `Prices checked ${date}`;
@@ -314,6 +360,72 @@ function sources(item) {
   $('dialog').scrollTop = 0;
 }
 
+const franuiUsd = (shop) => shop.price / perDollar[shop.currency];
+
+function renderFranui() {
+  hideTip();
+  const base = franuiUsd(shops.AR);
+  const rows = Object.entries(shops).sort(([, a], [, b]) => franuiUsd(a) - franuiUsd(b));
+  const [, cheapest] = rows.find(([code]) => code !== 'AR');
+  const card = (shop, label) =>
+    `<div class="base"><span class="flag">${shop.flag}</span><div>${esc(menuName(shop))} ${dollars(franuiUsd(shop))}<small>${esc(label)}</small></div></div>`;
+  $('#franui-summary').innerHTML =
+    `${card(shops.AR, shops.AR.store)}<i>vs</i>${card(cheapest, T.franui.cheapest(rows.length - 1))}`;
+  $('#franui-rows').innerHTML = rows
+    .map(([code, shop]) => {
+      const tip = `${T.regularPrice}: ${shop.currency} ${number(shop.regular ?? 0)}`;
+      const usd = franuiUsd(shop);
+      const local = shop.currency === 'USD' ? 'USD' : `${shop.currency} ${number(shop.price)}`;
+      return `<tr data-code="${code}"${code === 'AR' ? ' class="baseline"' : ''}><th scope="row"><button aria-label="${esc(menuName(shop))}: ${es ? 'fuentes de precios' : 'price sources'}">
+      <span class="flag">${shop.flag}</span><span>${esc(menuName(shop))}<small>${esc(shop.store)}</small></span></button></th>
+      <td>${dollars(usd)} ${shop.regular ? offerBadge(tip, T.offer) : ''}<small>${esc(local)}</small></td>
+      <td>${code === 'AR' ? `<strong>${T.franui.baseline}</strong>` : change((usd / base - 1) * 100)}<em>›</em></td></tr>`;
+    })
+    .join('');
+  showStatus(checked);
+}
+
+function franuiSources(shop) {
+  const { AR } = shops;
+  const block = (shop) => `<h3>${shop.flag} ${esc(menuName(shop))} <b>${esc(shop.currency)} ${number(shop.price)}</b></h3>
+    <p>${esc(shop.product)}</p>
+    ${shop.regular ? `<p>${T.regularPrice}: ${esc(shop.currency)} ${number(shop.regular)}</p>` : ''}
+    ${noteFor(shop) ? `<p>${esc(noteFor(shop))}</p>` : ''}
+    <p>${link(shop.url, shop.store)} · ${esc(dateText(shop.date))}</p>`;
+  $('article').innerHTML = `<h2 id="heading">${esc(shop ? menuName(shop) : T.sourcesMethod)}</h2>
+    ${block(AR)}
+    ${shop && shop !== AR ? block(shop) : ''}
+    ${shop ? '' : `<hr><p>${esc(T.franui.method(number(perDollar.ARS)))}</p><p>${esc(T.franui.rules)}</p>`}`;
+  $('dialog').showModal();
+  $('dialog').scrollTop = 0;
+}
+
+const onFranui = () => location.hash === '#franui';
+
+function setView() {
+  const franui = onFranui();
+  const text = franui ? T.franui : T;
+  document.documentElement.dataset.view = franui ? 'franui' : 'donald';
+  document.title = text.title;
+  $('h1').textContent = franui ? text.heading : 'Donald Index';
+  $('#hero-subtitle').innerHTML = text.hero;
+  $('#disclaimer').textContent = text.disclaimer;
+  const image = $('.hero img');
+  image.src = franui ? 'images/franui.webp' : 'images/big-mac-hero.webp';
+  image.alt = franui ? 'Franuí' : 'Big Mac';
+  $('#donald').hidden = franui;
+  $('#franui').hidden = !franui;
+  for (const tab of document.querySelectorAll('#tabs a')) {
+    if ((tab.hash === '#franui') === franui) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+  if (franui) renderFranui();
+  else render();
+  scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', setView);
+$('#franui-rows').onclick = (event) => franuiSources(shops[event.target.closest('tr').dataset.code]);
 country.onchange = setMenu;
 $('#discounts').onchange = render;
 $('#sort select').onchange = render;
@@ -325,10 +437,11 @@ $('nav').onclick = (event) => {
   category = tab.dataset.category;
   render();
 };
-$('#about').onclick = () => sources();
+$('#about').onclick = () => (onFranui() ? franuiSources() : sources());
 $('tbody').onclick = (event) => {
   const id = event.target.closest('tr').querySelector('button').dataset.id;
   sources(items.find((item) => item[0] === id));
 };
 setupStatic();
 setMenu();
+setView();
