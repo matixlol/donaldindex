@@ -1,4 +1,4 @@
-import { appdata } from './appdata.js';
+import { appdata, fx } from './appdata.js';
 
 // Dates of access, not claims about when a restaurant last changed its prices.
 export const observed = '21 Dec 2026';
@@ -61,7 +61,7 @@ export function quote(code, id, regular, includeOffers) {
 }
 
 export const rates = {
-  Official: { sell: 1650, date: '18 Dec 2026' },
+  Official: { sell: fx.perDollar.ARS, date: fx.date },
 };
 
 // Each quote inherits its menu's URL (unless overridden), access date and currency.
@@ -88,7 +88,7 @@ export const menus = {
     nameEs: 'Brasil',
     flag: '🇧🇷',
     currency: 'BRL',
-    perDollar: 5.676671,
+    perDollar: fx.perDollar.BRL,
     source: appdata.BR.source,
     url: appdata.BR.sourceUrl,
     apiUrl: appdata.BR.apiUrl,
@@ -105,7 +105,7 @@ export const menus = {
     nameEs: 'Japón',
     flag: '🇯🇵',
     currency: 'JPY',
-    perDollar: 161.649079,
+    perDollar: fx.perDollar.JPY,
     source: appdata.JP.source,
     url: appdata.JP.sourceUrl,
     official: true,
@@ -135,7 +135,7 @@ export const menus = {
     nameEs: 'Malasia',
     flag: '🇲🇾',
     currency: 'MYR',
-    perDollar: 4.185931,
+    perDollar: fx.perDollar.MYR,
     source: 'MCD Menu Malaysia',
     url: 'https://mcdonaldsmenu.my/',
     note: 'Prices from an unofficial guide.',
@@ -155,7 +155,7 @@ export const menus = {
     nameEs: 'México',
     flag: '🇲🇽',
     currency: 'MXN',
-    perDollar: 20.096388,
+    perDollar: fx.perDollar.MXN,
     source: appdata.MX.source,
     url: appdata.MX.sourceUrl,
     apiUrl: appdata.MX.apiUrl,
@@ -172,7 +172,7 @@ export const menus = {
     nameEs: 'Filipinas',
     flag: '🇵🇭',
     currency: 'PHP',
-    perDollar: 64.153012,
+    perDollar: fx.perDollar.PHP,
     source: 'McDonald’s Philippines',
     official: true,
     url: 'https://www.mcdelivery.com.ph/menu/',
@@ -221,7 +221,7 @@ export const menus = {
     nameEs: 'Reino Unido',
     flag: '🇬🇧',
     currency: 'GBP',
-    perDollar: 0.782327,
+    perDollar: fx.perDollar.GBP,
     source: appdata.GB.source,
     url: appdata.GB.sourceUrl,
     apiUrl: appdata.GB.apiUrl,

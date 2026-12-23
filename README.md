@@ -30,7 +30,9 @@ Dollar figures use DolarAPI’s official selling rate for the Argentine peso and
 
 ## Refreshing the menus
 
-Run `node refresh.mjs` from the repository root. It needs Node 22.12+ and network access; it does not need a browser or app installation. Argentina, Brazil and Mexico each use two GET requests: resolve the restaurant code, then read its pickup menu and public offers. Japan reads four official category pages and three product-size pages. The US and UK each request a GMA bearer token with the app client credentials and then one pickup-menu GET. Requests run sequentially with a three-second gap. A market is refreshed only when its snapshot is older than **48 hours**; visitors never trigger upstream requests.
+`worker.mjs` runs the same code every six hours on Cloudflare, stores the result in the `PRICES` KV namespace and serves the live `/appdata.js` from it. Argentina, Brazil, Mexico, Japan and the exchange rates refresh this way. The Worker has no US or UK app credentials, so those two change only when a new `site/appdata.js` is committed. For each market the site uses whichever is newer, the stored refresh or the committed snapshot.
+
+To refresh by hand, run `node refresh.mjs` from the repository root. It needs Node 22.12+ and network access; it does not need a browser or app installation. Argentina, Brazil and Mexico each use two GET requests: resolve the restaurant code, then read its pickup menu and public offers. Japan reads four official category pages and three product-size pages. The US and UK each request a GMA bearer token with the app client credentials and then one pickup-menu GET. Requests run sequentially with a three-second gap. A market is refreshed only when its snapshot is older than **24 hours**; visitors never trigger upstream requests.
 
 For US and UK refreshes, provide the app client credentials from each market’s `gma_markets_config.json` in the environment:
 
@@ -42,9 +44,9 @@ export MCD_UK_CLIENT_SECRET=...
 node refresh.mjs
 ```
 
-If those variables are missing, `refresh.mjs` keeps the previous US/UK snapshot unchanged and exits non-zero. Each market mapping in `refresh.mjs` pins product identifiers; a missing or ambiguous product aborts that market so the previous `site/appdata.js` entry is preserved. Review changes and offer terms before committing a new snapshot. `node refresh.mjs --force` bypasses the 48-hour interval for a deliberate manual check. New markets can be added by extending the market table.
+If those variables are missing, `refresh.mjs` keeps the previous US/UK snapshot unchanged and exits non-zero. Each market mapping in `refresh.mjs` pins product identifiers; a missing or ambiguous product aborts that market so the previous `site/appdata.js` entry is preserved. Review changes and offer terms before committing a new snapshot. `node refresh.mjs --force` bypasses the 24-hour interval for a deliberate manual check. New markets can be added by extending the market table.
 
-The Philippines and Malaysia still use manually reviewed figures in `site/data.js`; refresh their sources before changing the shared observation date. Update FX units per USD and the official ARS selling quote’s timestamp separately.
+The Philippines and Malaysia still use manually reviewed figures in `site/data.js`; refresh their sources before changing the shared observation date. Exchange rates live in `site/appdata.js` and refresh with the menus.
 
 ## Link previews
 

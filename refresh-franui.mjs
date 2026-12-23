@@ -573,13 +573,13 @@ export function cheapest(products, rate) {
   return regular > best.price && regular < best.price * 3 ? { ...best, regular } : best;
 }
 
-async function exchangeRates() {
+// Units per US dollar. ARS is the official selling rate.
+export async function exchangeRates(currencies) {
   const [world, official] = await Promise.all([
     getJson('https://open.er-api.com/v6/latest/USD'),
     getJson('https://dolarapi.com/v1/dolares/oficial'),
   ]);
   const rates = { ...world.rates, ARS: official.venta };
-  const currencies = [...new Set(Object.values(countries).map(({ currency }) => currency))].sort();
   return Object.fromEntries(
     currencies.map((currency) => {
       if (!(rates[currency] > 0)) throw new Error(`No exchange rate for ${currency}`);
@@ -591,7 +591,9 @@ async function exchangeRates() {
 // `previous` fills in for stores that cannot be read. `complete` is false when any failed.
 export async function refresh(previous) {
   let complete = true;
-  const perDollar = await exchangeRates();
+  const perDollar = await exchangeRates(
+    [...new Set(Object.values(countries).map(({ currency }) => currency))].sort(),
+  );
   const checked = new Date().toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',

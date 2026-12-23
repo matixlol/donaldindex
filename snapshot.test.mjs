@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { appdata } from './site/appdata.js';
+import { appdata, fx } from './site/appdata.js';
 import { groups, menus, observed, offers, quote, reference, rates } from './site/data.js';
 import { checked, perDollar, shops } from './site/franui.js';
 import { cheapest, parseProducts, refresh, toModule } from './refresh-franui.mjs';
@@ -9,12 +9,15 @@ import worker from './worker.mjs';
 import {
   CACHE_MS,
   buildOffers,
+  latest,
   markets,
   parseJapanProducts,
   parseJapanSizes,
   priceOf,
   resolveGmaPrices,
   resolvePrices,
+  refresh as refreshMenus,
+  toModule as menusModule,
 } from './refresh.mjs';
 
 test('official offers keep purchase conditions and do not overwrite list prices', () => {
@@ -167,7 +170,7 @@ test('each matched item has a traceable menu and images', () => {
 });
 
 test('refresh helpers validate prices and preserve offer conditions', () => {
-  assert.equal(CACHE_MS, 48 * 60 * 60 * 1000);
+  assert.equal(CACHE_MS, 24 * 60 * 60 * 1000);
   assert.equal(priceOf({ name: 'Promo', price: { amount: 0 }, unifiedPrice: { amount: 2990 } }), 29.9);
   assert.equal(priceOf({ name: 'Regular', price: { amount: 14300 }, unifiedPrice: { amount: 15900 } }), 143);
   const menu = [{ title: 'Test', products: [{ name: 'Thing', identifier: '1', price: { amount: 1000 } }] }];
@@ -316,4 +319,43 @@ test('the Worker serves refreshed prices and falls back to the bundled ones', as
   assert.equal(await serve(async () => prices, '/missing'), 'bundled');
   assert.equal(await serve(async () => null), 'bundled');
   assert.equal(await serve(async () => { throw new Error('KV is down'); }), 'bundled');
+  const menus = { appdata, fx };
+  assert.equal(await serve(async () => menus, '/appdata.js'), menusModule(menus));
+  assert.equal(await serve(async () => null, '/appdata.js'), 'bundled');
+});
+
+test('each McDonald’s market uses its newest snapshot, stored or committed', () => {
+  const stored = {
+    fx: { ...fx, checked: '2099-01-01T00:00:00.000Z' },
+    appdata: {
+      AR: { ...appdata.AR, checked: '2099-01-01T00:00:00.000Z' },
+      US: { ...appdata.US, checked: '2020-01-01T00:00:00.000Z' },
+      XX: appdata.AR,
+    },
+  };
+  const now = latest(stored);
+  assert.equal(now.fx, stored.fx);
+  assert.equal(now.appdata.AR, stored.appdata.AR);
+  assert.equal(now.appdata.US, appdata.US);
+  assert.deepEqual(Object.keys(now.appdata), Object.keys(appdata));
+  assert.deepEqual(latest(null), { fx, appdata });
+});
+
+test('McDonald’s markets that are fresh or cannot be read keep their snapshot', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'error', () => {});
+  const hosts = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    hosts.push(new URL(url).hostname);
+    return new Response('', { status: 503 });
+  });
+  const aged = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const markets = Object.fromEntries(
+    Object.entries(appdata).map(([code, entry]) => [code, { ...entry, checked: aged(23) }]),
+  );
+  markets.BR.checked = aged(25);
+  const { complete, prices } = await refreshMenus({ appdata: markets, fx });
+  assert.equal(complete, false);
+  assert.deepEqual(prices, { appdata: markets, fx });
+  assert.deepEqual(hosts.filter((host) => /mcd/.test(host)), ['api-mcd-ecommerce-br.appmcdonalds.com']);
 });
