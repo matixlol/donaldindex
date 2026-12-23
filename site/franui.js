@@ -221,10 +221,10 @@ export const shops = {
     "nameEs": "Grecia",
     "flag": "🇬🇷",
     "currency": "EUR",
-    "store": "Sklavenitis",
-    "product": "FRANUI Σμέουρα με Επικάλυψη Λευκής Σοκολάτας & Σοκολάτας Γάλακτος Χωρίς γλουτένη 150g",
-    "price": 6.35,
-    "url": "https://www.sklavenitis.gr/katepsygmena/pagota-pagakia/pagota-atomika-mini/franui-smeoura-me-epikalupsi-leukis-sokolatas-kai-sokolatas-galaktos-horis-glouteni-150g-1660747/",
+    "store": "My Market",
+    "product": "Franui Σμέουρο Σοκολάτα Λευκή & Γάλακτος AL Late Κατεψυγμένο 150 gr",
+    "price": 6.44,
+    "url": "https://www.mymarket.gr/franui-smeouro-sokolata-lefki-galaktos-al-late-katepsygmeno-150-gr",
     "date": "23 Dec 2026"
   },
   "HU": {

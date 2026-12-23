@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 import { appdata } from './site/appdata.js';
 import { groups, menus, observed, offers, quote, reference, rates } from './site/data.js';
 import { checked, perDollar, shops } from './site/franui.js';
-import { cheapest, parseProducts } from './refresh-franui.mjs';
+import { cheapest, parseProducts, refresh, toModule } from './refresh-franui.mjs';
+import worker from './worker.mjs';
 import {
   CACHE_MS,
   buildOffers,
@@ -276,4 +277,43 @@ test('store pages with structured data give a price, availability and link', () 
   const soldOut = read({ price: '5.25', availability: 'http://schema.org/OutOfStock', url: {} });
   assert.equal(soldOut.price, 5.25);
   assert.equal(soldOut.inStock, false);
+});
+
+test('a store outage keeps the previous Franuí price for a week, then moves on', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const { hostname } = new URL(url);
+    if (hostname === 'open.er-api.com') return Response.json({ rates: perDollar });
+    if (hostname === 'dolarapi.com') return Response.json({ venta: 1700 });
+    if (hostname !== 'www.jumbo.com.ar') return new Response('', { status: 503 });
+    const commertialOffer = { Price: 9000, ListPrice: 9000, AvailableQuantity: 1 };
+    return Response.json([
+      { productName: 'Franui 150 g', linkText: 'franui', items: [{ sellers: [{ commertialOffer }] }] },
+    ]);
+  });
+  const daysAgo = (days) => new Date(Date.now() - days * 86400000).toUTCString();
+  const last = (days) => ({ ...shops.AR, store: 'Disco', price: 8000, date: daysAgo(days) });
+
+  const recent = await refresh({ ...shops, AR: last(2) });
+  assert.equal(recent.complete, false);
+  assert.deepEqual(recent.prices.shops.AR, last(2));
+  assert.deepEqual(recent.prices.shops.CL, shops.CL);
+  assert.equal(recent.prices.perDollar.ARS, 1700);
+
+  const old = await refresh({ ...shops, AR: last(8) });
+  assert.equal(old.prices.shops.AR.store, 'Jumbo');
+  assert.equal(old.prices.shops.AR.price, 9000);
+});
+
+test('the Worker serves refreshed prices and falls back to the bundled ones', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const ASSETS = { fetch: async () => new Response('bundled') };
+  const serve = async (get, path = '/franui.js') =>
+    (await worker.fetch(new Request(`https://site.test${path}`), { ASSETS, PRICES: { get } })).text();
+  const prices = { checked: '1 Jan 2027', perDollar, shops };
+  assert.equal(await serve(async () => prices), toModule(prices));
+  assert.equal(await serve(async () => prices, '/missing'), 'bundled');
+  assert.equal(await serve(async () => null), 'bundled');
+  assert.equal(await serve(async () => { throw new Error('KV is down'); }), 'bundled');
 });
