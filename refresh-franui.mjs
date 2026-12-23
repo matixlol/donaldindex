@@ -161,31 +161,6 @@ async function biggie() {
   }));
 }
 
-async function coto() {
-  const search = 'https://www.coto.com.ar/sitios/cdigi/categoria?Ntt=franui';
-  const products = [];
-  const visit = (node) => {
-    if (!node || typeof node !== 'object') return;
-    const item = node.attributes;
-    if (!item?.['sku.activePrice']) return Object.values(node).forEach(visit);
-    const regular = Number(item['sku.activePrice'][0]);
-    // Offers tied to a card or payment method are in a separate field.
-    const [offer] = JSON.parse(item['product.dtoDescuentos'][0]);
-    // "35%Dto" applies to one tub; "2x1" or "70% 2da" needs more.
-    const single = /^\d+% ?Dto$/i.test(offer?.textoDescuento);
-    products.push({
-      product: item['product.displayName'][0],
-      price: single ? Number(offer.precioDesc.replaceAll('.', '').replace(',', '.')) : regular,
-      regular,
-      // 1001 is out of stock at branch 200, the site's default.
-      inStock: item['product.sDisp_200']?.[0] === '1004',
-      url: search,
-    });
-  };
-  visit(await getJson(`${search}&format=json`));
-  return products;
-}
-
 async function lider() {
   const url = 'https://super.lider.cl/search?q=franui';
   const html = await get(url);
@@ -251,7 +226,6 @@ const countries = {
     flag: '🇦🇷',
     currency: 'ARS',
     stores: {
-      Coto: coto,
       Jumbo: vtex('www.jumbo.com.ar'),
       Disco: vtex('www.disco.com.ar'),
       Vea: vtex('www.vea.com.ar'),
@@ -593,7 +567,7 @@ const countries = {
 export function cheapest(products, rate) {
   const tubs = products.filter(
     ({ product, price, inStock }) =>
-      /fra-?nu/i.test(product) &&
+      /franu/i.test(product) &&
       // The Gold tub holds strawberries; compare raspberries only.
       !/eper|strawberr|fresa|frutilla|morango|fragol|fraise|jahod|erdbeer|c[aă]p[sș]un|truskawk|aardbei/i.test(product) &&
       /150/.test(product) &&
@@ -634,6 +608,7 @@ async function main() {
   const entries = await Promise.all(
     Object.entries(countries).map(async ([code, { stores = {}, manual, ...country }]) => {
       if (manual) return [code, { ...country, ...manual }];
+      let unread = false;
       const found = await Promise.all(
         Object.entries(stores).map(async ([store, read]) => {
           try {
@@ -642,10 +617,16 @@ async function main() {
             return best && { store, ...best };
           } catch (error) {
             process.exitCode = 1;
+            unread ||= store === previous[code]?.store;
             console.error(`${code} ${store}: ${error.message}`);
           }
         }),
       );
+      // Without the store that was cheapest, the next one would look like a price rise.
+      if (unread) {
+        console.error(`${code}: keeping the previous price from ${previous[code].store}`);
+        return [code, previous[code]];
+      }
       const best = found.filter(Boolean).sort((a, b) => a.price - b.price)[0];
       if (best) return [code, { ...country, ...best, date: checked }];
       process.exitCode = 1;

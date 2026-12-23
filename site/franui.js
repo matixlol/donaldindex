@@ -30,11 +30,10 @@ export const shops = {
     "name": "Argentina",
     "flag": "🇦🇷",
     "currency": "ARS",
-    "store": "Coto",
-    "product": "Bombones Fram.C/Ch.Free Franui Pot 150 Grm",
-    "price": 5784.35,
-    "url": "https://www.coto.com.ar/sitios/cdigi/categoria?Ntt=franui",
-    "regular": 8899,
+    "store": "MásOnline",
+    "product": "Frambuesas Bañadas En Chocolate Amargo Franui 150g",
+    "price": 8499,
+    "url": "https://www.masonline.com.ar/frambuesas-banadas-en-chocolate-amargo-franui-150g-2/p",
     "date": "23 Dec 2026"
   },
   "AE": {
