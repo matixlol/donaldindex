@@ -1,8 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="es-AR">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Donald Index · McDonald’s prices around the world</title>
+  <title>Donald Index · Precios de McDonald’s alrededor del mundo</title>
+  <meta
+    name="description"
+    content="¿Cómo se comparan los precios de McDonald’s en Buenos Aires con el resto del mundo?"
+  />
   <script>
     // The Franuí page used to live at /#franui.
     if (location.hash === '#franui') location.replace(`/franui${location.search}`);
@@ -13,14 +17,14 @@
   <header>
     <div class="wrap" id="tabs">
       <a href="/" aria-current="page">Donald Index</a>
-      <a href="/franui">Franuí Index</a>
+      <a href="/franui">Índice Franuí</a>
     </div>
     <div class="wrap hero">
       <div>
         <h1>Donald Index</h1>
         <p id="hero-subtitle">
-          How do McDonald’s prices in Buenos Aires compare<br />
-          with the rest of the world?
+          ¿Cómo se comparan los precios de McDonald’s en Buenos Aires<br />
+          con el resto del mundo?
         </p>
       </div>
       <img src="images/big-mac-hero.webp" width="640" height="562" alt="Big Mac" />
@@ -35,12 +39,12 @@
         >
           <circle cx="10" cy="10" r="8" />
           <path d="M10 9v5M10 5.5v2" /></svg
-        ><span id="about-label">Sources &amp; method</span>
+        ><span id="about-label">Fuentes y método</span>
       </button>
     </div>
   </header>
   <main class="wrap">
-    <section id="settings" aria-label="Comparison settings">
+    <section id="settings" aria-label="Opciones de comparación">
       <div class="base">
         <span class="flag">🇦🇷</span>
         <div>Argentina<small>Obelisco · Av. Corrientes 992</small></div>
@@ -48,15 +52,15 @@
       <i>vs</i>
       <label class="country"
         ><span id="flag" class="flag"></span
-        ><select aria-label="Compare against" id="country"></select
+        ><select aria-label="Comparar con" id="country"></select
       ></label>
     </section>
     <div class="toolbar">
-      <nav aria-label="Menu categories"></nav>
+      <nav aria-label="Categorías del menú"></nav>
       <div class="toolbar-actions">
         <label id="offer-toggle"
           ><input id="discounts" type="checkbox" role="switch" checked /><span id="offer-label"
-            >Include offers</span
+            >Incluir ofertas</span
           ></label
         >
         <label id="sort"
@@ -71,11 +75,11 @@
             stroke-linejoin="round"
           >
             <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
-          ><select aria-label="Sort by">
-            <option>Menu order</option>
-            <option>Biggest gap</option>
-            <option>Lowest price</option>
-            <option>Highest price</option>
+          ><select aria-label="Ordenar por">
+            <option>Orden del menú</option>
+            <option>Mayor diferencia</option>
+            <option>Precio más bajo</option>
+            <option>Precio más alto</option>
           </select></label
         >
       </div>
@@ -85,7 +89,7 @@
       <table>
         <thead>
           <tr>
-            <th id="item-heading">Menu item</th>
+            <th id="item-heading">Producto</th>
             <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
             <th id="other"></th>
             <th id="diff-heading">vs Argentina</th>
@@ -101,7 +105,7 @@
     </footer>
   </main>
   <dialog aria-labelledby="heading">
-    <form method="dialog"><button aria-label="Close">×</button></form>
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
     <article></article>
   </dialog>
   <div id="offer-tooltip" role="tooltip" hidden></div>

@@ -1,15 +1,7 @@
 export const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
-const primaryLanguage = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase();
 const requested = params.get('lang');
-const lang =
-  requested === 'es'
-    ? 'es'
-    : requested === 'en'
-      ? 'en'
-      : primaryLanguage.startsWith('es')
-        ? 'es'
-        : 'en';
+const lang = requested === 'en' ? 'en' : 'es';
 export const es = lang === 'es';
 const locale = es ? 'es-AR' : 'en-US';
 document.documentElement.lang = es ? 'es-AR' : 'en';

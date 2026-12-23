@@ -2,7 +2,7 @@
 
 Compare the McDonald’s at Obelisco, Av. Corrientes 992, Buenos Aires, with seven other markets. Run `npx wrangler dev` to serve `site/` as Cloudflare does, including the `/franui` path. No build step or runtime data requests are required. Run `node --test` with Node 22.12+ to check the snapshot and refresh logic.
 
-The interface is in English by default. If the browser’s primary language is Spanish, the page automatically renders in Argentine Spanish; the footer link switches language, and `?lang=es` and `?lang=en` force either one.
+The interface is in Argentine Spanish by default, whatever the browser’s language. The footer link switches to English, which is `?lang=en`.
 
 ## What the prices mean
 
