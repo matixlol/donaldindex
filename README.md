@@ -46,4 +46,10 @@ If those variables are missing, `refresh.mjs` keeps the previous US/UK snapshot 
 
 The Philippines and Malaysia still use manually reviewed figures in `site/data.js`; refresh their sources before changing the shared observation date. Update FX units per USD and the official ARS selling quote’s timestamp separately.
 
-Product thumbnails are illustrative crops from [McDonald’s Menu UK](https://mcdonalds-menu.co.uk/), shared across sizes and similar items. The header photos are McDonald’s own Big Mac product image and [Franuí](https://www.franui.store/en/flavors)’s own tub image. Product images and trademarks belong to their respective owners. DM Sans is bundled under the [OFL](site/OFL.txt). This project is independent of McDonald’s.
+## Link previews
+
+`site/og.jpg` is a 1200×630 screenshot of `og.html`, which reads the Argentine and UK cheeseburger prices from the snapshot. It does not update itself: after refreshing the menus or exchange rates, serve the repository root, open `/og.html` at 1200×630 and replace `site/og.jpg`.
+
+`site/og-franui.jpg` is the same kind of screenshot of `og-franui.html`, for `/franui`. It shows no prices, so a scraper run does not make it out of date.
+
+Product thumbnails are illustrative crops from [McDonald’s Menu UK](https://mcdonalds-menu.co.uk/), shared across sizes and similar items. The header and link preview photos are McDonald’s own Big Mac and cheeseburger product images and [Franuí](https://www.franui.store/en/flavors)’s own tub image. Product images and trademarks belong to their respective owners. DM Sans is bundled under the [OFL](site/OFL.txt). This project is independent of McDonald’s.

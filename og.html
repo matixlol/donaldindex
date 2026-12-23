@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Source of site/og.jpg. See "Link preview" in README.md. -->
+<html lang="es-AR">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: DM;
+      src: url(site/dm.woff2);
+      font-weight: 100 1000;
+    }
+    body {
+      margin: 0;
+      width: 1200px;
+      height: 630px;
+      position: relative;
+      overflow: hidden;
+      background: #ffca28;
+      color: #211e19;
+      font: 500 26px DM;
+      letter-spacing: -0.025em;
+    }
+    main {
+      position: absolute;
+      left: 64px;
+      top: 58px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 104px;
+      line-height: 1;
+      font-weight: 1000;
+      letter-spacing: -0.075em;
+    }
+    p {
+      margin: 16px 0 46px;
+      font-size: 34px;
+    }
+    #prices {
+      display: flex;
+      gap: 44px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    strong {
+      display: block;
+      margin: 8px 0;
+      font-size: 104px;
+      line-height: 1;
+      font-weight: 1000;
+      letter-spacing: -0.07em;
+    }
+    small {
+      margin-right: 6px;
+      font-size: 34px;
+      letter-spacing: -0.04em;
+    }
+    img {
+      position: absolute;
+      right: 32px;
+      top: 128px;
+      width: 450px;
+    }
+  </style>
+  <main>
+    <h1>Donald Index</h1>
+    <p>La hamburguesa con queso, en dólares</p>
+    <div id="prices"></div>
+  </main>
+  <img src="site/images/cheeseburger-hero.webp" alt="" />
+  <script type="module">
+    import { appdata } from './site/appdata.js';
+    import { menus, quote, rates } from './site/data.js';
+
+    const usd = (code, perDollar) =>
+      (quote(code, 'cheese', appdata[code].prices.cheese, true).price / perDollar)
+        .toFixed(2)
+        .replace('.', ',');
+    document.querySelector('#prices').innerHTML = [
+      ['🇦🇷 Argentina', usd('AR', rates.Official.sell), 'Buenos Aires'],
+      ['🇬🇧 Reino Unido', usd('GB', menus.GB.perDollar), 'Londres'],
+    ]
+      .map(([name, price, place]) => `<div><h2>${name}</h2><strong><small>US$</small>${price}</strong>${place}</div>`)
+      .join('');
+  </script>
+</html>
