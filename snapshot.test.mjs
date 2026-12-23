@@ -250,6 +250,7 @@ test('the Franuí scraper takes the cheapest single tub in stock', () => {
   assert.equal(best({ ...tub, price: 4, inStock: false }).price, 5);
   assert.equal(best({ ...tub, price: 4, product: 'Conejo Franui 40 g' }).price, 5);
   assert.equal(best({ ...tub, price: 4, product: 'Frambuesas 150 g' }).price, 5);
+  assert.equal(best({ ...tub, price: 4, product: 'Franuí Caramel eper csokoládéban 150 g' }).price, 5);
   assert.equal(best({ ...tub, price: 0 }).price, 5);
   assert.equal(cheapest([{ ...tub, price: 44.99 }], 1), undefined);
   assert.equal(cheapest([{ ...tub, regular: 6 }], 1).regular, 6);

@@ -201,6 +201,9 @@ footer {
   margin: 31px 0 18px;
   gap: 10px;
 }
+#language {
+  justify-self: end;
+}
 nav {
   gap: 5px;
   overflow: auto;
@@ -456,9 +459,10 @@ em {
   color: #99978f;
 }
 footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   color: #69655b;
   font-size: 13px;
-  flex-wrap: wrap;
   margin-bottom: 50px;
 }
 dialog {
@@ -595,6 +599,13 @@ a {
 @media (max-width: 570px) {
   .wrap {
     width: 94%;
+  }
+  footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  #language {
+    justify-self: center;
   }
   .hero {
     height: 180px;

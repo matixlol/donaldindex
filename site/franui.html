@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-view="franui">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Franuí Index · Franuí prices around the world</title>
+  <meta
+    name="description"
+    content="Is a tub of Franuí cheaper in Argentina or in the rest of the world? Supermarket prices compared by country."
+  />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="images/big-mac2.webp" />
+  <script type="module" src="franui-page.js"></script>
+  <header>
+    <div class="wrap" id="tabs">
+      <a href="/">Donald Index</a>
+      <a href="/franui" aria-current="page">Franuí Index</a>
+    </div>
+    <div class="wrap hero">
+      <div>
+        <h1>Franuí Index</h1>
+        <p id="hero-subtitle">
+          Is a tub of Franuí cheaper in Argentina<br />
+          or in the rest of the world?
+        </p>
+      </div>
+      <img src="images/franui.webp" width="640" height="561" alt="Franuí" />
+      <button id="about">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v5M10 5.5v2" /></svg
+        ><span id="about-label">Sources &amp; method</span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="franui">
+      <section id="franui-summary"></section>
+      <p id="franui-context"></p>
+      <div class="board">
+        <table>
+          <thead>
+            <tr>
+              <th id="franui-country"></th>
+              <th id="franui-price"></th>
+              <th id="franui-diff"></th>
+            </tr>
+          </thead>
+          <tbody id="franui-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <footer>
+      <span id="status" aria-live="polite"></span
+      ><span id="credit"></span
+      ><a id="language"></a>
+    </footer>
+  </main>
+  <dialog aria-labelledby="heading">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <article></article>
+  </dialog>
+  <div id="offer-tooltip" role="tooltip" hidden></div>
+</html>

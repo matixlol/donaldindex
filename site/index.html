@@ -3,13 +3,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Donald Index · McDonald’s prices around the world</title>
+  <script>
+    // The Franuí page used to live at /#franui.
+    if (location.hash === '#franui') location.replace(`/franui${location.search}`);
+  </script>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="images/big-mac2.webp" />
   <script type="module" src="app.js"></script>
   <header>
     <div class="wrap" id="tabs">
-      <a href="#donald">Donald Index</a>
-      <a href="#franui">Franuí Index</a>
+      <a href="/" aria-current="page">Donald Index</a>
+      <a href="/franui">Franuí Index</a>
     </div>
     <div class="wrap hero">
       <div>
@@ -36,81 +40,63 @@
     </div>
   </header>
   <main class="wrap">
-    <div id="donald">
-      <section id="settings" aria-label="Comparison settings">
-        <div class="base">
-          <span class="flag">🇦🇷</span>
-          <div>Argentina<small>Obelisco · Av. Corrientes 992</small></div>
-        </div>
-        <i>vs</i>
-        <label class="country"
-          ><span id="flag" class="flag"></span
-          ><select aria-label="Compare against" id="country"></select
-        ></label>
-      </section>
-      <div class="toolbar">
-        <nav aria-label="Menu categories"></nav>
-        <div class="toolbar-actions">
-          <label id="offer-toggle"
-            ><input id="discounts" type="checkbox" role="switch" checked /><span id="offer-label"
-              >Include offers</span
-            ></label
-          >
-          <label id="sort"
-            ><svg
-              width="17"
-              height="17"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
-            ><select aria-label="Sort by">
-              <option>Menu order</option>
-              <option>Biggest gap</option>
-              <option>Lowest price</option>
-              <option>Highest price</option>
-            </select></label
-          >
-        </div>
+    <section id="settings" aria-label="Comparison settings">
+      <div class="base">
+        <span class="flag">🇦🇷</span>
+        <div>Argentina<small>Obelisco · Av. Corrientes 992</small></div>
       </div>
-      <p id="context"></p>
-      <div class="board">
-        <table>
-          <thead>
-            <tr>
-              <th id="item-heading">Menu item</th>
-              <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
-              <th id="other"></th>
-              <th id="diff-heading">vs Argentina</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+      <i>vs</i>
+      <label class="country"
+        ><span id="flag" class="flag"></span
+        ><select aria-label="Compare against" id="country"></select
+      ></label>
+    </section>
+    <div class="toolbar">
+      <nav aria-label="Menu categories"></nav>
+      <div class="toolbar-actions">
+        <label id="offer-toggle"
+          ><input id="discounts" type="checkbox" role="switch" checked /><span id="offer-label"
+            >Include offers</span
+          ></label
+        >
+        <label id="sort"
+          ><svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 17V3L1 7M5 3l4 4m6-4v14l4-4m-4 4-4-4" /></svg
+          ><select aria-label="Sort by">
+            <option>Menu order</option>
+            <option>Biggest gap</option>
+            <option>Lowest price</option>
+            <option>Highest price</option>
+          </select></label
+        >
       </div>
     </div>
-    <div id="franui" hidden>
-      <section id="franui-summary"></section>
-      <p id="franui-context"></p>
-      <div class="board">
-        <table>
-          <thead>
-            <tr>
-              <th id="franui-country"></th>
-              <th id="franui-price"></th>
-              <th id="franui-diff"></th>
-            </tr>
-          </thead>
-          <tbody id="franui-rows"></tbody>
-        </table>
-      </div>
+    <p id="context"></p>
+    <div class="board">
+      <table>
+        <thead>
+          <tr>
+            <th id="item-heading">Menu item</th>
+            <th>🇦🇷 <span>Argentina</span><b>AR</b></th>
+            <th id="other"></th>
+            <th id="diff-heading">vs Argentina</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
     <footer>
       <span id="status" aria-live="polite"></span
-      ><span id="disclaimer">Independent project. Not affiliated with McDonald’s.</span
+      ><span id="credit"></span
       ><a id="language"></a>
     </footer>
   </main>

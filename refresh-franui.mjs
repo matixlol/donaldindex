@@ -161,6 +161,84 @@ async function biggie() {
   }));
 }
 
+async function coto() {
+  const search = 'https://www.coto.com.ar/sitios/cdigi/categoria?Ntt=franui';
+  const products = [];
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    const item = node.attributes;
+    if (!item?.['sku.activePrice']) return Object.values(node).forEach(visit);
+    const regular = Number(item['sku.activePrice'][0]);
+    // Offers tied to a card or payment method are in a separate field.
+    const [offer] = JSON.parse(item['product.dtoDescuentos'][0]);
+    // "35%Dto" applies to one tub; "2x1" or "70% 2da" needs more.
+    const single = /^\d+% ?Dto$/i.test(offer?.textoDescuento);
+    products.push({
+      product: item['product.displayName'][0],
+      price: single ? Number(offer.precioDesc.replaceAll('.', '').replace(',', '.')) : regular,
+      regular,
+      // 1001 is out of stock at branch 200, the site's default.
+      inStock: item['product.sDisp_200']?.[0] === '1004',
+      url: search,
+    });
+  };
+  visit(await getJson(`${search}&format=json`));
+  return products;
+}
+
+async function lider() {
+  const url = 'https://super.lider.cl/search?q=franui';
+  const html = await get(url);
+  const { props } = JSON.parse(html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  return props.pageProps.initialData.searchResult.itemStacks
+    .flatMap(({ items }) => items)
+    .filter(({ name, priceInfo }) => name && priceInfo?.linePrice)
+    .map((item) => ({
+      product: /^franui free$/i.test(item.name) ? `${item.name} 150 g` : item.name,
+      price: Number(item.priceInfo.linePrice.replace(/\D/g, '')),
+      inStock: item.availabilityStatusV2?.value === 'IN_STOCK',
+      url,
+    }));
+}
+
+// Areté and Casa Rica run the same shop software.
+const paraguay = (url) => async () => {
+  const html = await get(url);
+  const amount = (id) =>
+    Number(html.match(new RegExp(`id="${id}"[^>]*>\\s*₲\\.\\s*([\\d.]+)`))?.[1].replaceAll('.', ''));
+  return [
+    {
+      product: 'Helado Franui Frambuesas Chocolate Pink 150 g',
+      price: amount('producto-precio'),
+      regular: amount('producto-precio-anterior'),
+      inStock: true,
+      url,
+    },
+  ];
+};
+
+// Tesco's structured data holds the Clubcard price, so read the regular one.
+async function tesco() {
+  const url = 'https://nakup.itesco.cz/shop/cs-CZ/products/111272861';
+  const html = await get(url);
+  const regular = Number(html.match(/Běžná cena ([\d.]+) Kč/)?.[1]);
+  return parseProducts(html, url).map((item) => ({ ...item, price: regular || NaN }));
+}
+
+// Pages that state one price for one tub without structured data.
+const single = (url, product, price, inStock, regular) => async () => {
+  const html = await get(url);
+  return [
+    {
+      product,
+      price: Number(html.match(price)?.[1]),
+      regular: Number(regular && html.match(regular)?.[1]),
+      inStock: !inStock || inStock.test(html),
+      url,
+    },
+  ];
+};
+
 const byHand = {
   note: 'This store blocks automated requests, so we checked the price by hand.',
   noteEs: 'Esta tienda bloquea las consultas automáticas; revisamos el precio a mano.',
@@ -173,6 +251,7 @@ const countries = {
     flag: '🇦🇷',
     currency: 'ARS',
     stores: {
+      Coto: coto,
       Jumbo: vtex('www.jumbo.com.ar'),
       Disco: vtex('www.disco.com.ar'),
       Vea: vtex('www.vea.com.ar'),
@@ -205,6 +284,42 @@ const countries = {
       ),
     },
   },
+  BE: {
+    name: 'Belgium',
+    nameEs: 'Bélgica',
+    flag: '🇧🇪',
+    currency: 'EUR',
+    manual: {
+      store: 'Delhaize',
+      product: 'Franui Framboise Chocolat au Lait 150 g',
+      price: 5.79,
+      url: 'https://www.delhaize.be/fr/shop/Surgeles/p/S2024120500809460000',
+      date: '23 Dec 2026',
+      ...byHand,
+    },
+  },
+  BG: {
+    name: 'Bulgaria',
+    flag: '🇧🇬',
+    currency: 'EUR',
+    stores: {
+      eBag: structured(
+        'https://ebag.bg/en/frozen-raspberries-franui-in-white-and-raspberry-chocolate/644781',
+        ' 150 g',
+      ),
+    },
+  },
+  BH: {
+    name: 'Bahrain',
+    nameEs: 'Baréin',
+    flag: '🇧🇭',
+    currency: 'BHD',
+    stores: {
+      Alosra: structured(
+        'https://www.alosraonline.com/franui-dark-raspberries-ice-cream-150g.html',
+      ),
+    },
+  },
   BR: {
     name: 'Brazil',
     nameEs: 'Brasil',
@@ -219,7 +334,7 @@ const countries = {
     name: 'Chile',
     flag: '🇨🇱',
     currency: 'CLP',
-    stores: { Jumbo: structured('https://www.jumbo.cl/franui') },
+    stores: { Jumbo: structured('https://www.jumbo.cl/franui'), Lider: lider },
   },
   CO: {
     name: 'Colombia',
@@ -231,19 +346,31 @@ const countries = {
       Olímpica: vtex('www.olimpica.com'),
     },
   },
+  CR: {
+    name: 'Costa Rica',
+    flag: '🇨🇷',
+    currency: 'CRC',
+    stores: { Walmart: vtex('www.walmart.co.cr'), Masxmenos: vtex('www.masxmenos.cr') },
+  },
   CZ: {
     name: 'Czechia',
     nameEs: 'Chequia',
     flag: '🇨🇿',
     currency: 'CZK',
-    stores: { Rohlik: rohlik('www.rohlik.cz') },
+    stores: { Rohlik: rohlik('www.rohlik.cz'), Tesco: tesco },
   },
   DE: {
     name: 'Germany',
     nameEs: 'Alemania',
     flag: '🇩🇪',
     currency: 'EUR',
-    stores: { Knuspr: rohlik('www.knuspr.de') },
+    stores: {
+      Globus: structured(
+        'https://produkte.globus.de/tiefkuehlprodukte/eis/eis-grosspackungen/8437020396028/gefrorene-himbeeren-in-dunkler-schokolade',
+        ' Franuí 150 g',
+      ),
+      Knuspr: rohlik('www.knuspr.de'),
+    },
   },
   DK: {
     name: 'Denmark',
@@ -251,6 +378,19 @@ const countries = {
     flag: '🇩🇰',
     currency: 'DKK',
     stores: { Nemlig: async () => parseNemlig(await get('https://www.nemlig.com/?search=franui')) },
+  },
+  EC: {
+    name: 'Ecuador',
+    flag: '🇪🇨',
+    currency: 'USD',
+    stores: {
+      Supermaxi: single(
+        'https://www.supermaxi.com/producto/frambuesas-congeladas-chocolate-amargo-franui-150-g-1803698',
+        'Frambuesas Congeladas Chocolate Amargo Franui 150 g',
+        /\$(?:<!-- -->)?([\d.]+)<\/span><span[^>]*>Incluye IVA/,
+        /Disponible en</,
+      ),
+    },
   },
   ES: {
     name: 'Spain',
@@ -264,6 +404,19 @@ const countries = {
       url: 'https://www.carrefour.es/supermercado/frambuesas-glaseadas-cubiertas-de-chocolate-blanco-y-chocolate-de-frambuesa-pink-franui-150-g/R-VC4AECOMM-700835/p',
       date: '23 Dec 2026',
       ...byHand,
+    },
+  },
+  FI: {
+    name: 'Finland',
+    nameEs: 'Finlandia',
+    flag: '🇫🇮',
+    currency: 'EUR',
+    stores: {
+      'S-kaupat': single(
+        'https://www.s-kaupat.fi/tuote/franui-maito-ja-valkosuklaalla-paallystetyt-vadelmat-150-g/8437020396011',
+        'Franui maito- ja valkosuklaalla päällystetyt vadelmat 150 g',
+        /"currentPrice":([\d.]+)/,
+      ),
     },
   },
   FR: {
@@ -288,6 +441,9 @@ const countries = {
     flag: '🇬🇷',
     currency: 'EUR',
     stores: {
+      Sklavenitis: structured(
+        'https://www.sklavenitis.gr/katepsygmena/pagota-pagakia/pagota-atomika-mini/franui-smeoura-me-epikalupsi-leukis-sokolatas-kai-sokolatas-galaktos-horis-glouteni-150g-1660747/',
+      ),
       'My Market': async () => parseMyMarket(await get('https://www.mymarket.gr/franui')),
     },
   },
@@ -309,6 +465,10 @@ const countries = {
     flag: '🇮🇹',
     currency: 'EUR',
     stores: {
+      'Coop Firenze': structured(
+        'https://prenotalaspesa.coopfirenze.it/surgelati-e-gelati/gelati/snack/0100798455500.html',
+        ' Franuí',
+      ),
       Bennet: async () => parseBennet(await get('https://www.bennet.com/search?q=franui')),
     },
   },
@@ -325,6 +485,10 @@ const countries = {
     flag: '🇳🇱',
     currency: 'EUR',
     stores: {
+      Vomar: structured(
+        'https://www.vomar.nl/producten/diepvries/diepvries-fruit/franui-milk-raspberries/306136',
+        ' 150 g',
+      ),
       Jumbo: structured(
         'https://www.jumbo.com/producten/franui-frambozen-in-witte-melkchocolade-vriesvers-150-g-708243CUP',
       ),
@@ -358,7 +522,13 @@ const countries = {
     name: 'Paraguay',
     flag: '🇵🇾',
     currency: 'PYG',
-    stores: { Biggie: biggie },
+    stores: {
+      Areté: paraguay('https://arete.com.py/helado-franui-frambuesas-chocolate-pink-150gr-p197177'),
+      'Casa Rica': paraguay(
+        'https://casarica.com.py/helado-franui-frambuesas-chocolate-pink-150gr-p39667',
+      ),
+      Biggie: biggie,
+    },
   },
   RO: {
     name: 'Romania',
@@ -367,6 +537,24 @@ const countries = {
     currency: 'RON',
     stores: { Auchan: vtex('www.auchan.ro'), Sezamo: rohlik('www.sezamo.ro') },
   },
+  SA: {
+    name: 'Saudi Arabia',
+    nameEs: 'Arabia Saudita',
+    flag: '🇸🇦',
+    currency: 'SAR',
+    stores: {
+      Tamimi: single(
+        'https://www.tamimimarkets.com/products/raspberries-dipped-in-dark-chocolate-150g-397832',
+        'Franui Raspberries Dipped in Dark Chocolate 150 g',
+        /\\"pricing\\":\{\\"price\\":([\d.]+)/,
+        /\\"variantId\\":\\"397832EA\\"[^{}]*\\"inStock\\":true/,
+        /\\"pricing\\":\{[^{}]*\\"old_price\\":([\d.]+)/,
+      ),
+      Panda: structured(
+        'https://panda.sa/en/p/franui-ice-cream-raspberry-milk-chocolate-150g-142380',
+      ),
+    },
+  },
   SG: {
     name: 'Singapore',
     nameEs: 'Singapur',
@@ -374,18 +562,40 @@ const countries = {
     currency: 'SGD',
     stores: { FairPrice: fairPrice },
   },
+  US: {
+    name: 'United States',
+    nameEs: 'Estados Unidos',
+    flag: '🇺🇸',
+    currency: 'USD',
+    manual: {
+      store: 'Central Market (H-E-B)',
+      product: 'Franui White & Milk Chocolate Frozen Raspberries, 5 oz',
+      price: 7.99,
+      url: 'https://www.centralmarket.com/product/franui-white-and-milk-chocolate-frozen-raspberries-5-oz/15973520',
+      date: '23 Dec 2026',
+      note: `${byHand.note} The price is before sales tax.`,
+      noteEs: `${byHand.noteEs} El precio no incluye el impuesto a las ventas.`,
+    },
+  },
   UY: {
     name: 'Uruguay',
     flag: '🇺🇾',
     currency: 'UYU',
-    stores: { 'El Dorado': vtex('www.eldorado.com.uy') },
+    stores: {
+      'El Dorado': vtex('www.eldorado.com.uy'),
+      Tata: structured(
+        'https://www.tata.com.uy/frambuesas-franui-pink-banadas-en-chocolate-blanco-150-g-1000524663/p',
+      ),
+    },
   },
 };
 
 export function cheapest(products, rate) {
   const tubs = products.filter(
     ({ product, price, inStock }) =>
-      /franu/i.test(product) &&
+      /fra-?nu/i.test(product) &&
+      // The Gold tub holds strawberries; compare raspberries only.
+      !/eper|strawberr|fresa|frutilla|morango|fragol|fraise|jahod|erdbeer|c[aă]p[sș]un|truskawk|aardbei/i.test(product) &&
       /150/.test(product) &&
       inStock &&
       // A 150 g tub outside this range is a listing error or a multipack.

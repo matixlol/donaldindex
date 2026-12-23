@@ -5,9 +5,11 @@ export const checked = "23 Dec 2026";
 export const perDollar = {
   "AED": 3.6725,
   "ARS": 1655,
+  "BHD": 0.376,
   "BRL": 5.658796,
   "CLP": 1004.326711,
   "COP": 3446.080458,
+  "CRC": 442.809323,
   "CZK": 22.851758,
   "DKK": 6.989144,
   "EUR": 0.934368,
@@ -17,7 +19,9 @@ export const perDollar = {
   "PLN": 4.147144,
   "PYG": 6243.142902,
   "RON": 4.999206,
+  "SAR": 3.75,
   "SGD": 1.300751,
+  "USD": 1,
   "UYU": 41.599325
 };
 
@@ -26,10 +30,11 @@ export const shops = {
     "name": "Argentina",
     "flag": "🇦🇷",
     "currency": "ARS",
-    "store": "MásOnline",
-    "product": "Frambuesas Bañadas En Chocolate Amargo Franui 150g",
-    "price": 8499,
-    "url": "https://www.masonline.com.ar/frambuesas-banadas-en-chocolate-amargo-franui-150g-2/p",
+    "store": "Coto",
+    "product": "Bombones Fram.C/Ch.Free Franui Pot 150 Grm",
+    "price": 5784.35,
+    "url": "https://www.coto.com.ar/sitios/cdigi/categoria?Ntt=franui",
+    "regular": 8899,
     "date": "23 Dec 2026"
   },
   "AE": {
@@ -55,6 +60,40 @@ export const shops = {
     "url": "https://shop.billa.at/produkte/franui-raspberry-white-und-milk-choco-00880841",
     "date": "23 Dec 2026"
   },
+  "BE": {
+    "name": "Belgium",
+    "nameEs": "Bélgica",
+    "flag": "🇧🇪",
+    "currency": "EUR",
+    "store": "Delhaize",
+    "product": "Franui Framboise Chocolat au Lait 150 g",
+    "price": 5.79,
+    "url": "https://www.delhaize.be/fr/shop/Surgeles/p/S2024120500809460000",
+    "date": "23 Dec 2026",
+    "note": "This store blocks automated requests, so we checked the price by hand.",
+    "noteEs": "Esta tienda bloquea las consultas automáticas; revisamos el precio a mano."
+  },
+  "BG": {
+    "name": "Bulgaria",
+    "flag": "🇧🇬",
+    "currency": "EUR",
+    "store": "eBag",
+    "product": "Frozen Raspberries Franuí in White and Raspberry Chocolate 150 g",
+    "price": 6.64,
+    "url": "https://ebag.bg/en/frozen-raspberries-franui-in-white-and-raspberry-chocolate/644781",
+    "date": "23 Dec 2026"
+  },
+  "BH": {
+    "name": "Bahrain",
+    "nameEs": "Baréin",
+    "flag": "🇧🇭",
+    "currency": "BHD",
+    "store": "Alosra",
+    "product": "Franui Raspberries In White & Dark Chocolate 150g",
+    "price": 3.99,
+    "url": "https://www.alosraonline.com/franui-dark-raspberries-ice-cream-150g.html",
+    "date": "23 Dec 2026"
+  },
   "BR": {
     "name": "Brazil",
     "nameEs": "Brasil",
@@ -70,10 +109,10 @@ export const shops = {
     "name": "Chile",
     "flag": "🇨🇱",
     "currency": "CLP",
-    "store": "Jumbo",
-    "product": "Frambuesa Franui Bañada en Chocolate Negro y Blanco 150 g",
-    "price": 5290,
-    "url": "https://www.jumbo.cl/frambuesa-banada-en-chocolate-blanco-y-negro-150-g/p",
+    "store": "Lider",
+    "product": "Franui Free 150 g",
+    "price": 4990,
+    "url": "https://super.lider.cl/search?q=franui",
     "date": "23 Dec 2026"
   },
   "CO": {
@@ -87,15 +126,25 @@ export const shops = {
     "regular": 25990,
     "date": "23 Dec 2026"
   },
+  "CR": {
+    "name": "Costa Rica",
+    "flag": "🇨🇷",
+    "currency": "CRC",
+    "store": "Walmart",
+    "product": "Frambuesas Franui con Chocolate con Leche - 150 g",
+    "price": 3850,
+    "url": "https://www.walmart.co.cr/frambuesa-chocolate-leche-franui-150-g-6409-6-3/p",
+    "date": "23 Dec 2026"
+  },
   "CZ": {
     "name": "Czechia",
     "nameEs": "Chequia",
     "flag": "🇨🇿",
     "currency": "CZK",
-    "store": "Rohlik",
-    "product": "Franuí Maliny v bílé a mléčné čokoládě 150 g",
-    "price": 181.9,
-    "url": "https://www.rohlik.cz/1471422-franui-maliny-v-bile-a-mlecne-cokolade",
+    "store": "Tesco",
+    "product": "franuí Zmražené maliny s polevou z bílé čokolády a mléčné čokolády 150g",
+    "price": 174.9,
+    "url": "https://nakup.itesco.cz/shop/cs-CZ/products/111272861",
     "date": "23 Dec 2026"
   },
   "DE": {
@@ -103,10 +152,10 @@ export const shops = {
     "nameEs": "Alemania",
     "flag": "🇩🇪",
     "currency": "EUR",
-    "store": "Knuspr",
-    "product": "Franui Himbeer-Eiskonfekt Zartbitter 150 g",
-    "price": 5.19,
-    "url": "https://www.knuspr.de/21906-franui-himbeer-eiskonfekt-zartbitter",
+    "store": "Globus",
+    "product": "Gefrorene Himbeeren in dunkler Schokolade Franuí 150 g",
+    "price": 4.99,
+    "url": "https://produkte.globus.de/detail/daf67fb679d8c769e60fa86131f180b9",
     "date": "23 Dec 2026"
   },
   "DK": {
@@ -118,6 +167,16 @@ export const shops = {
     "product": "Hindbær m. mælkechokolade, 150 g / m. hvid chokolade / frost / Franui",
     "price": 50,
     "url": "https://www.nemlig.com/5603439",
+    "date": "23 Dec 2026"
+  },
+  "EC": {
+    "name": "Ecuador",
+    "flag": "🇪🇨",
+    "currency": "USD",
+    "store": "Supermaxi",
+    "product": "Frambuesas Congeladas Chocolate Amargo Franui 150 g",
+    "price": 5.76,
+    "url": "https://www.supermaxi.com/producto/frambuesas-congeladas-chocolate-amargo-franui-150-g-1803698",
     "date": "23 Dec 2026"
   },
   "ES": {
@@ -132,6 +191,17 @@ export const shops = {
     "date": "23 Dec 2026",
     "note": "This store blocks automated requests, so we checked the price by hand.",
     "noteEs": "Esta tienda bloquea las consultas automáticas; revisamos el precio a mano."
+  },
+  "FI": {
+    "name": "Finland",
+    "nameEs": "Finlandia",
+    "flag": "🇫🇮",
+    "currency": "EUR",
+    "store": "S-kaupat",
+    "product": "Franui maito- ja valkosuklaalla päällystetyt vadelmat 150 g",
+    "price": 5.99,
+    "url": "https://www.s-kaupat.fi/tuote/franui-maito-ja-valkosuklaalla-paallystetyt-vadelmat-150-g/8437020396011",
+    "date": "23 Dec 2026"
   },
   "FR": {
     "name": "France",
@@ -152,10 +222,10 @@ export const shops = {
     "nameEs": "Grecia",
     "flag": "🇬🇷",
     "currency": "EUR",
-    "store": "My Market",
-    "product": "Franui Σμέουρο Σοκολάτα Λευκή & Γάλακτος AL Late Κατεψυγμένο 150 gr",
-    "price": 6.44,
-    "url": "https://www.mymarket.gr/franui-smeouro-sokolata-lefki-galaktos-al-late-katepsygmeno-150-gr",
+    "store": "Sklavenitis",
+    "product": "FRANUI Σμέουρα με Επικάλυψη Λευκής Σοκολάτας & Σοκολάτας Γάλακτος Χωρίς γλουτένη 150g",
+    "price": 6.35,
+    "url": "https://www.sklavenitis.gr/katepsygmena/pagota-pagakia/pagota-atomika-mini/franui-smeoura-me-epikalupsi-leukis-sokolatas-kai-sokolatas-galaktos-horis-glouteni-150g-1660747/",
     "date": "23 Dec 2026"
   },
   "HU": {
@@ -163,10 +233,10 @@ export const shops = {
     "nameEs": "Hungría",
     "flag": "🇭🇺",
     "currency": "HUF",
-    "store": "Kifli",
-    "product": "Franuí Caramel eper csokoládéban 150 g",
-    "price": 3225,
-    "url": "https://www.kifli.hu/126353-franui-caramel-eper-csokoladeban",
+    "store": "Auchan",
+    "product": "Franui fehér csokoládéval és tejcsokoládéval bevont fagyasztott málna 150 g",
+    "price": 3269,
+    "url": "https://auchan.hu/shop/franui-feher-csokoladeval-es-tejcsokoladeval-bevont-fagyasztott-malna-150-g.p-965123",
     "date": "23 Dec 2026"
   },
   "IT": {
@@ -174,10 +244,10 @@ export const shops = {
     "nameEs": "Italia",
     "flag": "🇮🇹",
     "currency": "EUR",
-    "store": "Bennet",
-    "product": "Franui Lamponi Cioccolato Bianco E Al Latte 150 g",
-    "price": 5.99,
-    "url": "https://www.bennet.com/Categories/SURGELATI-E-GELATI/GELATI-E-DESSERT/TORTE-GELATO-E-DESSERT/FRANUI-CIOC-B-E-LATTE/p/P_0815241",
+    "store": "Coop Firenze",
+    "product": "Lamponi ricoperti di cioccolato bianco e al latte surgelati 150 gr Franuí",
+    "price": 5.51,
+    "url": "https://prenotalaspesa.coopfirenze.it/surgelati-e-gelati/gelati/snack/0100798455500.html",
     "date": "23 Dec 2026"
   },
   "MX": {
@@ -196,10 +266,10 @@ export const shops = {
     "nameEs": "Países Bajos",
     "flag": "🇳🇱",
     "currency": "EUR",
-    "store": "Jumbo",
-    "product": "Franui Frambozen in Witte & Melkchocolade Vriesvers 150 g",
-    "price": 4.99,
-    "url": "https://www.jumbo.com/producten/franui-frambozen-in-witte-melkchocolade-vriesvers-150-g-708243CUP",
+    "store": "Vomar",
+    "product": "Franui Milk Raspberries 150 g",
+    "price": 4.95,
+    "url": "https://www.vomar.nl/producten/diepvries/diepvries-fruit/franui-milk-raspberries/306136",
     "date": "23 Dec 2026"
   },
   "PE": {
@@ -239,10 +309,11 @@ export const shops = {
     "name": "Paraguay",
     "flag": "🇵🇾",
     "currency": "PYG",
-    "store": "Biggie",
-    "product": "Helado Franui Frambuesa Bañadas en Chocolate Blanco y Leche de 150 gr.",
-    "price": 39000,
-    "url": "https://biggie.com.py/products/7798147783223",
+    "store": "Areté",
+    "product": "Helado Franui Frambuesas Chocolate Pink 150 g",
+    "price": 33150,
+    "url": "https://arete.com.py/helado-franui-frambuesas-chocolate-pink-150gr-p197177",
+    "regular": 39000,
     "date": "23 Dec 2026"
   },
   "RO": {
@@ -257,6 +328,18 @@ export const shops = {
     "regular": 32.99,
     "date": "23 Dec 2026"
   },
+  "SA": {
+    "name": "Saudi Arabia",
+    "nameEs": "Arabia Saudita",
+    "flag": "🇸🇦",
+    "currency": "SAR",
+    "store": "Tamimi",
+    "product": "Franui Raspberries Dipped in Dark Chocolate 150 g",
+    "price": 28.99,
+    "url": "https://www.tamimimarkets.com/products/raspberries-dipped-in-dark-chocolate-150g-397832",
+    "regular": 34.95,
+    "date": "23 Dec 2026"
+  },
   "SG": {
     "name": "Singapore",
     "nameEs": "Singapur",
@@ -268,6 +351,19 @@ export const shops = {
     "url": "https://www.fairprice.com.sg/product/franui-frozen-raspberries-pink-white-raspberry-chocolate-150g-13299450",
     "regular": 12.5,
     "date": "23 Dec 2026"
+  },
+  "US": {
+    "name": "United States",
+    "nameEs": "Estados Unidos",
+    "flag": "🇺🇸",
+    "currency": "USD",
+    "store": "Central Market (H-E-B)",
+    "product": "Franui White & Milk Chocolate Frozen Raspberries, 5 oz",
+    "price": 7.99,
+    "url": "https://www.centralmarket.com/product/franui-white-and-milk-chocolate-frozen-raspberries-5-oz/15973520",
+    "date": "23 Dec 2026",
+    "note": "This store blocks automated requests, so we checked the price by hand. The price is before sales tax.",
+    "noteEs": "Esta tienda bloquea las consultas automáticas; revisamos el precio a mano. El precio no incluye el impuesto a las ventas."
   },
   "UY": {
     "name": "Uruguay",

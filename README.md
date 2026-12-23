@@ -1,6 +1,6 @@
 # Donald Index
 
-Compare the McDonald’s at Obelisco, Av. Corrientes 992, Buenos Aires, with seven other markets. Serve `site/` with any static server, for example `python3 -m http.server 8000 --directory site`, then open `http://localhost:8000`. No build step or runtime data requests are required. Run `node --test` with Node 22.12+ to check the snapshot and refresh logic.
+Compare the McDonald’s at Obelisco, Av. Corrientes 992, Buenos Aires, with seven other markets. Run `npx wrangler dev` to serve `site/` as Cloudflare does, including the `/franui` path. No build step or runtime data requests are required. Run `node --test` with Node 22.12+ to check the snapshot and refresh logic.
 
 The interface is in English by default. If the browser’s primary language is Spanish, the page automatically renders in Argentine Spanish; the footer link switches language, and `?lang=es` and `?lang=en` force either one.
 
@@ -20,11 +20,11 @@ The Argentine exchange rate is the [DolarAPI](https://dolarapi.com/v1/dolares) `
 
 ## Franuí Index
 
-The second tab (`#franui`) compares the cheapest 150 g tub of Franuí at big supermarket chains in Argentina with 22 other countries. Run `node refresh-franui.mjs` to refresh it. The script reads each chain’s own website or store API, takes the cheapest tub in stock, fetches exchange rates and rewrites `site/franui.js`. It needs no credentials or browser.
+The page at `/franui` (`site/franui.html`) compares the cheapest 150 g tub of Franuí at big supermarket chains in Argentina with 30 other countries. Run `node refresh-franui.mjs` to refresh it. The script reads each chain’s own website or store API, takes the cheapest tub in stock, fetches exchange rates and rewrites `site/franui.js`. It needs no credentials or browser.
 
-Only big chains and national online supermarkets count. Small grocers, wholesalers, multi-buy deals, and card or membership prices do not. Any flavor counts, and so do single-tub offers. Tubs that a store lists as sold out are skipped; Jumbo in the Netherlands does not publish stock. Prices outside US$2–20 are treated as listing errors.
+Only big chains and national online supermarkets count. Small grocers, wholesalers, multi-buy deals, and card or membership prices do not. Any raspberry flavor counts, and so do single-tub offers; the strawberry Gold tub does not. Tubs that a store lists as sold out are skipped. Vomar and Jumbo in the Netherlands, S-kaupat, Areté and Casa Rica do not state stock on the page. Some chains, such as Coto, Globus, Vomar and Coop Firenze, cover only part of their country. Prices outside US$2–20 are treated as listing errors.
 
-Carrefour in France and Spain and Lulu in the United Arab Emirates block scripts. Their prices are the `manual` entries in `refresh-franui.mjs`: check them in a browser, then update `price` and `date`. If every store in another country fails, the script keeps that country’s previous price and date and exits non-zero. Add a chain by extending the `countries` table.
+Carrefour in France and Spain, Delhaize in Belgium, Central Market in the United States and Lulu in the United Arab Emirates block scripts. Their prices are the `manual` entries in `refresh-franui.mjs`: check them in a browser, then update `price` and `date`. If every store in another country fails, the script keeps that country’s previous price and date and exits non-zero. Add a chain by extending the `countries` table.
 
 Dollar figures use DolarAPI’s official selling rate for the Argentine peso and ExchangeRate-API for the rest.
 
