@@ -2,7 +2,7 @@
 
 Compare the McDonald’s at Obelisco, Av. Corrientes 992, Buenos Aires, with seven other markets. Serve `site/` with any static server, for example `python3 -m http.server 8000 --directory site`, then open `http://localhost:8000`. No build step or runtime data requests are required. Run `node --test` with Node 22.12+ to check the snapshot and refresh logic.
 
-The interface is in English by default. If the browser’s primary language is Spanish, the page automatically renders in Argentine Spanish; `?lang=es` and `?lang=en` force either language.
+The interface is in English by default. If the browser’s primary language is Spanish, the page automatically renders in Argentine Spanish; the footer link switches language, and `?lang=es` and `?lang=en` force either one.
 
 ## What the prices mean
 

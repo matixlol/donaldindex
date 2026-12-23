@@ -180,6 +180,9 @@ function setupStatic() {
   $('#franui-diff').textContent = T.diffHeading;
   $('#franui-context').textContent = T.franui.context;
   $('dialog button').ariaLabel = T.close;
+  const language = $('#language');
+  language.textContent = es ? 'English' : 'Español';
+  language.lang = language.hreflang = es ? 'en' : 'es';
 }
 
 for (const official of [true, false]) {
@@ -410,6 +413,7 @@ function setView() {
   $('h1').textContent = franui ? text.heading : 'Donald Index';
   $('#hero-subtitle').innerHTML = text.hero;
   $('#disclaimer').textContent = text.disclaimer;
+  $('#language').href = `?lang=${es ? 'en' : 'es'}${location.hash}`;
   const image = $('.hero img');
   image.src = franui ? 'images/franui.webp' : 'images/big-mac-hero.webp';
   image.alt = franui ? 'Franuí' : 'Big Mac';
